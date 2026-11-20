@@ -2,13 +2,716 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>SparkleMap</title>
+  <meta
+    name="viewport"
+    content="width=device-width, initial-scale=1, viewport-fit=cover"
+  >
+
+  <title>SparkleMap Feasibility Test</title>
+
+  <style>
+    :root {
+      color-scheme: light dark;
+      font-family:
+        system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      line-height: 1.5;
+    }
+
+    body {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 1rem;
+      background: #f4f6f8;
+      color: #17202a;
+    }
+
+    h1,
+    h2 {
+      line-height: 1.2;
+    }
+
+    .subtitle {
+      color: #52606d;
+    }
+
+    .card {
+      margin: 1rem 0;
+      padding: 1rem;
+      border: 1px solid #cbd2d9;
+      border-radius: 12px;
+      background: #ffffff;
+      box-shadow: 0 2px 8px rgb(0 0 0 / 6%);
+    }
+
+    .row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      align-items: end;
+    }
+
+    .field {
+      flex: 1 1 260px;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 0.3rem;
+      font-weight: 600;
+    }
+
+    input {
+      box-sizing: border-box;
+      width: 100%;
+      min-height: 44px;
+      padding: 0.65rem;
+      border: 1px solid #9aa5b1;
+      border-radius: 8px;
+      font: inherit;
+    }
+
+    button {
+      min-height: 44px;
+      padding: 0.65rem 1rem;
+      border: 0;
+      border-radius: 8px;
+      background: #0867c7;
+      color: #ffffff;
+      font: inherit;
+      font-weight: 650;
+      cursor: pointer;
+    }
+
+    button.secondary {
+      background: #536471;
+    }
+
+    button.danger {
+      background: #b42318;
+    }
+
+    button:disabled {
+      cursor: not-allowed;
+      opacity: 0.55;
+    }
+
+    button:focus-visible,
+    input:focus-visible {
+      outline: 3px solid #ffbf47;
+      outline-offset: 2px;
+    }
+
+    video {
+      display: block;
+      width: 100%;
+      max-height: 65vh;
+      margin-top: 1rem;
+      border-radius: 10px;
+      background: #111111;
+      object-fit: contain;
+    }
+
+    .status {
+      min-height: 1.5rem;
+      margin: 0.75rem 0 0;
+      font-weight: 600;
+    }
+
+    .success {
+      color: #08783e;
+    }
+
+    .warning {
+      color: #a15c00;
+    }
+
+    .error {
+      color: #b42318;
+    }
+
+    dl {
+      display: grid;
+      grid-template-columns: minmax(150px, 220px) 1fr;
+      gap: 0.4rem 1rem;
+    }
+
+    dt {
+      font-weight: 650;
+    }
+
+    dd {
+      margin: 0;
+      overflow-wrap: anywhere;
+    }
+
+    pre {
+      min-height: 180px;
+      max-height: 360px;
+      overflow: auto;
+      padding: 0.8rem;
+      border-radius: 8px;
+      background: #111827;
+      color: #d1fae5;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+
+    .note {
+      padding: 0.75rem;
+      border-left: 4px solid #d97706;
+      background: #fff7ed;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      body {
+        background: #101820;
+        color: #ecf0f1;
+      }
+
+      .subtitle {
+        color: #b8c4ce;
+      }
+
+      .card {
+        border-color: #40505e;
+        background: #1d2933;
+      }
+
+      input {
+        border-color: #647685;
+        background: #101820;
+        color: #ffffff;
+      }
+
+      .success {
+        color: #5ee89b;
+      }
+
+      .warning {
+        color: #ffca6a;
+      }
+
+      .error {
+        color: #ff8a80;
+      }
+
+      .note {
+        background: #3b2a13;
+      }
+    }
+  </style>
 </head>
+
 <body>
-  <main>
+  <header>
     <h1>SparkleMap</h1>
-    <p>Private development environment is working.</p>
-  </main>
+    <p class="subtitle">
+      Phase 1 camera and WLED connectivity feasibility test
+    </p>
+  </header>
+
+  <section class="card" aria-labelledby="camera-heading">
+    <h2 id="camera-heading">1. Camera test</h2>
+
+    <p>
+      This test requests the rear camera. Camera images remain in this browser
+      and are not uploaded.
+    </p>
+
+    <div class="row">
+      <button id="start-camera" type="button">Start rear camera</button>
+
+      <button
+        id="stop-camera"
+        class="secondary"
+        type="button"
+        disabled
+      >
+        Stop camera
+      </button>
+    </div>
+
+    <p
+      id="camera-status"
+      class="status"
+      aria-live="polite"
+    >
+      Camera not started.
+    </p>
+
+    <video
+      id="camera-preview"
+      autoplay
+      muted
+      playsinline
+      hidden
+    ></video>
+  </section>
+
+  <section class="card" aria-labelledby="wled-heading">
+    <h2 id="wled-heading">2. Read-only WLED test</h2>
+
+    <div class="note">
+      This test only requests <code>/json/info</code>. It does not change the
+      WLED state or illuminate any LEDs.
+    </div>
+
+    <div class="row">
+      <div class="field">
+        <label for="wled-address">WLED IP address or hostname</label>
+
+        <input
+          id="wled-address"
+          name="wled-address"
+          type="text"
+          inputmode="url"
+          autocomplete="off"
+          autocapitalize="none"
+          spellcheck="false"
+          placeholder="Example: 10.1.20.50 or wled-device.local"
+        >
+      </div>
+
+      <button id="test-wled" type="button">Test connection</button>
+    </div>
+
+    <p
+      id="wled-status"
+      class="status"
+      aria-live="polite"
+    >
+      No connection attempted.
+    </p>
+
+    <dl id="wled-details" hidden>
+      <dt>Device name</dt>
+      <dd id="device-name"></dd>
+
+      <dt>WLED version</dt>
+      <dd id="device-version"></dd>
+
+      <dt>LED count</dt>
+      <dd id="led-count"></dd>
+
+      <dt>Architecture</dt>
+      <dd id="device-architecture"></dd>
+
+      <dt>Request duration</dt>
+      <dd id="request-duration"></dd>
+    </dl>
+  </section>
+
+  <section class="card" aria-labelledby="diagnostics-heading">
+    <h2 id="diagnostics-heading">3. Diagnostics</h2>
+
+    <dl>
+      <dt>SparkleMap build</dt>
+      <dd id="build-id"></dd>
+
+      <dt>Page origin</dt>
+      <dd id="page-origin"></dd>
+
+      <dt>Secure context</dt>
+      <dd id="secure-context"></dd>
+
+      <dt>Browser</dt>
+      <dd id="browser-details"></dd>
+
+      <dt>Camera API</dt>
+      <dd id="camera-api"></dd>
+    </dl>
+
+    <div class="row">
+      <button id="copy-log" class="secondary" type="button">
+        Copy diagnostic log
+      </button>
+
+      <button id="clear-log" class="danger" type="button">
+        Clear log
+      </button>
+    </div>
+
+    <pre id="diagnostic-log" aria-live="polite"></pre>
+  </section>
+
+  <script>
+    "use strict";
+
+    const BUILD_ID = "0.0.1-phase1";
+
+    const elements = {
+      startCamera: document.querySelector("#start-camera"),
+      stopCamera: document.querySelector("#stop-camera"),
+      cameraStatus: document.querySelector("#camera-status"),
+      cameraPreview: document.querySelector("#camera-preview"),
+
+      wledAddress: document.querySelector("#wled-address"),
+      testWled: document.querySelector("#test-wled"),
+      wledStatus: document.querySelector("#wled-status"),
+      wledDetails: document.querySelector("#wled-details"),
+      deviceName: document.querySelector("#device-name"),
+      deviceVersion: document.querySelector("#device-version"),
+      ledCount: document.querySelector("#led-count"),
+      deviceArchitecture: document.querySelector("#device-architecture"),
+      requestDuration: document.querySelector("#request-duration"),
+
+      buildId: document.querySelector("#build-id"),
+      pageOrigin: document.querySelector("#page-origin"),
+      secureContext: document.querySelector("#secure-context"),
+      browserDetails: document.querySelector("#browser-details"),
+      cameraApi: document.querySelector("#camera-api"),
+
+      copyLog: document.querySelector("#copy-log"),
+      clearLog: document.querySelector("#clear-log"),
+      diagnosticLog: document.querySelector("#diagnostic-log")
+    };
+
+    let cameraStream = null;
+    const logEntries = [];
+
+    function setStatus(element, message, type = "") {
+      element.textContent = message;
+      element.className = `status ${type}`.trim();
+    }
+
+    function log(message, data = null) {
+      const timestamp = new Date().toISOString();
+
+      let entry = `[${timestamp}] ${message}`;
+
+      if (data !== null) {
+        try {
+          entry += `\n${JSON.stringify(data, null, 2)}`;
+        } catch {
+          entry += `\n${String(data)}`;
+        }
+      }
+
+      logEntries.push(entry);
+      elements.diagnosticLog.textContent = logEntries.join("\n\n");
+      elements.diagnosticLog.scrollTop =
+        elements.diagnosticLog.scrollHeight;
+    }
+
+    function describeError(error) {
+      if (!error) {
+        return "Unknown error";
+      }
+
+      const name = error.name || "Error";
+      const message = error.message || String(error);
+
+      return `${name}: ${message}`;
+    }
+
+    function normalizeWledAddress(value) {
+      let address = value.trim();
+
+      if (!address) {
+        throw new Error("Enter a WLED IP address or hostname.");
+      }
+
+      if (!/^https?:\/\//i.test(address)) {
+        address = `http://${address}`;
+      }
+
+      const url = new URL(address);
+
+      if (!["http:", "https:"].includes(url.protocol)) {
+        throw new Error("Only HTTP and HTTPS WLED addresses are supported.");
+      }
+
+      url.pathname = "";
+      url.search = "";
+      url.hash = "";
+
+      return url.origin;
+    }
+
+    async function startCamera() {
+      if (
+        !navigator.mediaDevices ||
+        typeof navigator.mediaDevices.getUserMedia !== "function"
+      ) {
+        setStatus(
+          elements.cameraStatus,
+          "This browser does not expose the camera API.",
+          "error"
+        );
+
+        log("Camera test failed: getUserMedia is unavailable.");
+        return;
+      }
+
+      elements.startCamera.disabled = true;
+
+      setStatus(
+        elements.cameraStatus,
+        "Requesting camera access..."
+      );
+
+      log("Requesting rear camera.");
+
+      try {
+        cameraStream = await navigator.mediaDevices.getUserMedia({
+          audio: false,
+          video: {
+            facingMode: {
+              ideal: "environment"
+            },
+            width: {
+              ideal: 1280
+            },
+            height: {
+              ideal: 720
+            }
+          }
+        });
+
+        elements.cameraPreview.srcObject = cameraStream;
+        elements.cameraPreview.hidden = false;
+        elements.stopCamera.disabled = false;
+
+        const [track] = cameraStream.getVideoTracks();
+        const settings = track ? track.getSettings() : {};
+
+        const width = settings.width || "unknown";
+        const height = settings.height || "unknown";
+        const facingMode = settings.facingMode || "unspecified";
+
+        setStatus(
+          elements.cameraStatus,
+          `Camera active: ${width} x ${height}, ${facingMode}.`,
+          "success"
+        );
+
+        log("Camera started successfully.", {
+          settings,
+          capabilities:
+            track && typeof track.getCapabilities === "function"
+              ? track.getCapabilities()
+              : "Unavailable"
+        });
+      } catch (error) {
+        elements.startCamera.disabled = false;
+
+        setStatus(
+          elements.cameraStatus,
+          `Camera failed: ${describeError(error)}`,
+          "error"
+        );
+
+        log("Camera start failed.", {
+          error: describeError(error)
+        });
+      }
+    }
+
+    function stopCamera() {
+      if (cameraStream) {
+        for (const track of cameraStream.getTracks()) {
+          track.stop();
+        }
+      }
+
+      cameraStream = null;
+      elements.cameraPreview.srcObject = null;
+      elements.cameraPreview.hidden = true;
+
+      elements.startCamera.disabled = false;
+      elements.stopCamera.disabled = true;
+
+      setStatus(
+        elements.cameraStatus,
+        "Camera stopped."
+      );
+
+      log("Camera stopped.");
+    }
+
+    async function testWledConnection() {
+      let baseUrl;
+
+      try {
+        baseUrl = normalizeWledAddress(elements.wledAddress.value);
+      } catch (error) {
+        setStatus(
+          elements.wledStatus,
+          describeError(error),
+          "error"
+        );
+
+        return;
+      }
+
+      const requestUrl = `${baseUrl}/json/info`;
+      const controller = new AbortController();
+      const timeoutId = window.setTimeout(
+        () => controller.abort(),
+        10000
+      );
+
+      elements.testWled.disabled = true;
+      elements.wledDetails.hidden = true;
+
+      setStatus(
+        elements.wledStatus,
+        `Requesting ${requestUrl} ...`
+      );
+
+      log("Starting read-only WLED request.", {
+        url: requestUrl,
+        pageOrigin: window.location.origin,
+        secureContext: window.isSecureContext
+      });
+
+      const startTime = performance.now();
+
+      try {
+        const response = await fetch(requestUrl, {
+          method: "GET",
+          mode: "cors",
+          cache: "no-store",
+          credentials: "omit",
+          headers: {
+            "Accept": "application/json"
+          },
+          signal: controller.signal
+        });
+
+        const duration = Math.round(performance.now() - startTime);
+
+        if (!response.ok) {
+          throw new Error(
+            `WLED returned HTTP ${response.status} ${response.statusText}`
+          );
+        }
+
+        const info = await response.json();
+
+        elements.deviceName.textContent =
+          info.name ?? "Not reported";
+
+        elements.deviceVersion.textContent =
+          info.ver ?? "Not reported";
+
+        elements.ledCount.textContent =
+          info.leds?.count ?? "Not reported";
+
+        elements.deviceArchitecture.textContent =
+          info.arch ?? "Not reported";
+
+        elements.requestDuration.textContent =
+          `${duration} ms`;
+
+        elements.wledDetails.hidden = false;
+
+        setStatus(
+          elements.wledStatus,
+          "Read-only WLED connection succeeded.",
+          "success"
+        );
+
+        log("WLED connection succeeded.", {
+          durationMs: duration,
+          name: info.name,
+          version: info.ver,
+          ledCount: info.leds?.count,
+          architecture: info.arch
+        });
+      } catch (error) {
+        const duration = Math.round(performance.now() - startTime);
+
+        const message =
+          error.name === "AbortError"
+            ? "The request timed out after 10 seconds."
+            : describeError(error);
+
+        setStatus(
+          elements.wledStatus,
+          `WLED connection failed: ${message}`,
+          "error"
+        );
+
+        log("WLED connection failed.", {
+          durationMs: duration,
+          requestUrl,
+          error: message,
+          possibleCauses: [
+            "HTTPS-to-HTTP mixed-content blocking",
+            "Local Network Access permission denied or unavailable",
+            "WLED does not permit cross-origin requests",
+            "Incorrect WLED address",
+            "WLED is unreachable from this network",
+            "Firewall or Wi-Fi client-isolation rule"
+          ]
+        });
+      } finally {
+        window.clearTimeout(timeoutId);
+        elements.testWled.disabled = false;
+      }
+    }
+
+    async function copyDiagnosticLog() {
+      const text = elements.diagnosticLog.textContent;
+
+      if (!text) {
+        log("There is no diagnostic log to copy.");
+        return;
+      }
+
+      try {
+        await navigator.clipboard.writeText(text);
+        log("Diagnostic log copied to clipboard.");
+      } catch (error) {
+        log("Could not copy diagnostic log.", {
+          error: describeError(error)
+        });
+      }
+    }
+
+    function clearDiagnosticLog() {
+      logEntries.length = 0;
+      elements.diagnosticLog.textContent = "";
+      log("Diagnostic log cleared.");
+    }
+
+    function initializeDiagnostics() {
+      elements.buildId.textContent = BUILD_ID;
+      elements.pageOrigin.textContent = window.location.origin;
+
+      elements.secureContext.textContent =
+        window.isSecureContext ? "Yes" : "No";
+
+      elements.browserDetails.textContent =
+        navigator.userAgent;
+
+      elements.cameraApi.textContent =
+        navigator.mediaDevices &&
+        typeof navigator.mediaDevices.getUserMedia === "function"
+          ? "Available"
+          : "Unavailable";
+
+      log("SparkleMap feasibility test loaded.", {
+        buildId: BUILD_ID,
+        pageOrigin: window.location.origin,
+        secureContext: window.isSecureContext,
+        online: navigator.onLine,
+        language: navigator.language,
+        platform: navigator.platform,
+        userAgent: navigator.userAgent
+      });
+    }
+
+    elements.startCamera.addEventListener("click", startCamera);
+    elements.stopCamera.addEventListener("click", stopCamera);
+    elements.testWled.addEventListener("click", testWledConnection);
+    elements.copyLog.addEventListener("click", copyDiagnosticLog);
+    elements.clearLog.addEventListener("click", clearDiagnosticLog);
+
+    window.addEventListener("pagehide", stopCamera);
+
+    initializeDiagnostics();
+  </script>
 </body>
 </html>

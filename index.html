@@ -8,7 +8,7 @@
     content="width=device-width, initial-scale=1, viewport-fit=cover"
   >
 
-  <title>SparkleMap Phase 1C.1 Test</title>
+  <title>SparkleMap Phase 2A Test</title>
 
   <style>
     :root {
@@ -23,7 +23,7 @@
     }
 
     body {
-      max-width: 900px;
+      max-width: 1000px;
       margin: 0 auto;
       padding: 1rem;
       background: #f4f6f8;
@@ -66,7 +66,7 @@
     }
 
     .field {
-      flex: 1 1 260px;
+      flex: 1 1 220px;
     }
 
     label {
@@ -75,7 +75,8 @@
       font-weight: 600;
     }
 
-    input {
+    input,
+    select {
       box-sizing: border-box;
       width: 100%;
       min-height: 44px;
@@ -86,7 +87,7 @@
     }
 
     input[type="number"] {
-      max-width: 180px;
+      max-width: 190px;
     }
 
     button {
@@ -115,7 +116,8 @@
     }
 
     button:focus-visible,
-    input:focus-visible {
+    input:focus-visible,
+    select:focus-visible {
       outline: 3px solid #ffbf47;
       outline-offset: 2px;
     }
@@ -148,9 +150,21 @@
       color: #b42318;
     }
 
+    .note {
+      padding: 0.75rem;
+      border-left: 4px solid #d97706;
+      background: #fff7ed;
+    }
+
+    .danger-note {
+      padding: 0.75rem;
+      border-left: 4px solid #b42318;
+      background: #fff1f0;
+    }
+
     dl {
       display: grid;
-      grid-template-columns: minmax(150px, 220px) 1fr;
+      grid-template-columns: minmax(170px, 240px) 1fr;
       gap: 0.4rem 1rem;
     }
 
@@ -161,6 +175,36 @@
     dd {
       margin: 0;
       overflow-wrap: anywhere;
+    }
+
+    .canvas-grid {
+      display: grid;
+      grid-template-columns:
+        repeat(auto-fit, minmax(240px, 1fr));
+      gap: 1rem;
+      margin-top: 1rem;
+    }
+
+    figure {
+      margin: 0;
+      padding: 0.75rem;
+      border: 1px solid #cbd2d9;
+      border-radius: 10px;
+      background: rgb(0 0 0 / 2%);
+    }
+
+    figcaption {
+      margin-bottom: 0.5rem;
+      font-weight: 650;
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: auto;
+      border-radius: 6px;
+      background: #000000;
+      image-rendering: auto;
     }
 
     pre {
@@ -179,16 +223,8 @@
       overflow-wrap: anywhere;
     }
 
-    .note {
-      padding: 0.75rem;
-      border-left: 4px solid #d97706;
-      background: #fff7ed;
-    }
-
-    .danger-note {
-      padding: 0.75rem;
-      border-left: 4px solid #b42318;
-      background: #fff1f0;
+    [hidden] {
+      display: none !important;
     }
 
     @media (max-width: 560px) {
@@ -224,12 +260,14 @@
         background: #1d2933;
       }
 
-      .subcard {
+      .subcard,
+      figure {
         border-color: #40505e;
         background: rgb(0 0 0 / 15%);
       }
 
-      input {
+      input,
+      select {
         border-color: #647685;
         background: #101820;
         color: #ffffff;
@@ -263,16 +301,16 @@
     <h1>SparkleMap</h1>
 
     <p class="subtitle">
-      Phase 1C.1 physical pixel-addressing and safe-restoration test
+      Phase 2A camera-frame capture and image-difference test
     </p>
   </header>
 
   <section class="card" aria-labelledby="camera-heading">
-    <h2 id="camera-heading">1. Camera test</h2>
+    <h2 id="camera-heading">1. Camera</h2>
 
     <p>
-      This test requests the rear camera. Camera images remain in this
-      browser and are not uploaded.
+      Camera images and all image processing remain in this browser.
+      No camera images are uploaded.
     </p>
 
     <div class="row">
@@ -308,12 +346,7 @@
   </section>
 
   <section class="card" aria-labelledby="wled-heading">
-    <h2 id="wled-heading">2. Read-only WLED test</h2>
-
-    <div class="note">
-      This test requests <code>/json/info</code>. It does not change the
-      WLED state or illuminate any LEDs.
-    </div>
+    <h2 id="wled-heading">2. WLED connection</h2>
 
     <div class="row">
       <div class="field">
@@ -323,13 +356,12 @@
 
         <input
           id="wled-address"
-          name="wled-address"
           type="text"
           inputmode="url"
           autocomplete="off"
           autocapitalize="none"
           spellcheck="false"
-          placeholder="Example: 192.168.1.50 or wled-device.local"
+          placeholder="Example: 192.168.1.50"
         >
       </div>
 
@@ -364,180 +396,173 @@
     </dl>
   </section>
 
-  <section class="card" aria-labelledby="control-heading">
-    <h2 id="control-heading">
-      3. Physical pixel-addressing test
+  <section class="card" aria-labelledby="capture-heading">
+    <h2 id="capture-heading">
+      3. Frame-difference experiment
     </h2>
 
     <div class="danger-note">
-      <strong>Before testing:</strong>
-      Configure WLED with a static color at modest brightness. Save the
-      state and enter test mode before attempting individual LED
-      addressing.
+      <strong>Before running:</strong>
+      Keep the phone stationary, frame the entire installation, and use
+      a static WLED state at modest brightness. Select a test LED that
+      is clearly visible to the camera.
     </div>
 
-    <p>
-      Test mode temporarily stops the current output and sets all
-      reported segments to solid black. You can then request individual
-      LED indices through WLED's segment-level individual-pixel API.
-    </p>
+    <div class="row">
+      <div class="field">
+        <label for="pixel-index">
+          Physical LED index
+        </label>
 
-    <p>
-      The inactivity failsafe restores WLED after 30 seconds without a
-      completed test operation. Each successful LED operation resets
-      that timer. A separate five-minute limit prevents a test session
-      from remaining open indefinitely.
-    </p>
+        <input
+          id="pixel-index"
+          type="number"
+          inputmode="numeric"
+          min="0"
+          max="255"
+          step="1"
+          value="127"
+        >
+      </div>
+
+      <div class="field">
+        <label for="difference-threshold">
+          Difference threshold
+        </label>
+
+        <input
+          id="difference-threshold"
+          type="number"
+          inputmode="numeric"
+          min="1"
+          max="255"
+          step="1"
+          value="40"
+        >
+      </div>
+
+      <div class="field">
+        <label for="test-brightness">
+          Test brightness
+        </label>
+
+        <input
+          id="test-brightness"
+          type="number"
+          inputmode="numeric"
+          min="1"
+          max="255"
+          step="1"
+          value="32"
+        >
+      </div>
+    </div>
 
     <div class="row">
-      <button id="save-state" type="button">
-        1. Read and save state
-      </button>
-
       <button
-        id="enter-test-mode"
+        id="run-experiment"
         type="button"
         disabled
       >
-        2. Enter test mode
+        Run frame-difference test
       </button>
 
       <button
-        id="restore-state"
-        class="secondary"
+        id="restore-now"
+        class="danger"
         type="button"
         disabled
       >
-        3. Restore saved state
+        Restore WLED now
       </button>
     </div>
 
     <p
-      id="control-status"
+      id="experiment-status"
       class="status"
       aria-live="polite"
     >
-      No WLED state has been saved.
+      Start the camera and connect to WLED.
     </p>
 
-    <div class="subcard">
-      <h3>Individual pixel addressing</h3>
+    <dl id="experiment-results" hidden>
+      <dt>Processing resolution</dt>
+      <dd id="processing-resolution"></dd>
 
-      <div class="row">
-        <div class="field">
-          <label for="pixel-index">
-            Segment 0 LED index
-          </label>
+      <dt>Frames averaged</dt>
+      <dd id="frames-averaged"></dd>
 
-          <input
-            id="pixel-index"
-            type="number"
-            inputmode="numeric"
-            min="0"
-            max="255"
-            step="1"
-            value="0"
-            disabled
-          >
-        </div>
+      <dt>Selected LED</dt>
+      <dd id="selected-led-result"></dd>
 
-        <button
-          id="previous-pixel"
-          class="secondary"
-          type="button"
-          disabled
-        >
-          Previous
-        </button>
+      <dt>Difference threshold</dt>
+      <dd id="threshold-result"></dd>
 
-        <button
-          id="flash-selected-pixel"
-          type="button"
-          disabled
-        >
-          Flash selected LED
-        </button>
+      <dt>Maximum difference</dt>
+      <dd id="maximum-difference"></dd>
 
-        <button
-          id="next-pixel"
-          class="secondary"
-          type="button"
-          disabled
-        >
-          Next
-        </button>
-      </div>
+      <dt>Mean difference</dt>
+      <dd id="mean-difference"></dd>
 
-      <div class="row">
-        <button
-          id="run-address-sequence"
-          type="button"
-          disabled
-        >
-          Run boundary sequence
-        </button>
+      <dt>Pixels above threshold</dt>
+      <dd id="changed-pixel-count"></dd>
 
-        <button
-          id="stop-address-sequence"
-          class="danger"
-          type="button"
-          disabled
-        >
-          Stop and restore
-        </button>
-      </div>
+      <dt>Changed image area</dt>
+      <dd id="changed-image-percent"></dd>
 
-      <p>
-        Boundary sequence:
-        <code>
-          0, 1, 2, 30, 31, 32, 33, 63, 64,
-          127, 128, 254, 255
-        </code>
-      </p>
+      <dt>Bounding box</dt>
+      <dd id="bounding-box"></dd>
 
-      <p>
-        Each requested index flashes green for 700 milliseconds,
-        followed by a 500-millisecond pause.
-      </p>
+      <dt>Weighted centroid</dt>
+      <dd id="weighted-centroid"></dd>
 
-      <p
-        id="pixel-status"
-        class="status"
-        aria-live="polite"
-      >
-        Enter test mode before flashing individual LEDs.
-      </p>
-    </div>
+      <dt>Dark-frame capture</dt>
+      <dd id="dark-capture-time"></dd>
 
-    <dl id="saved-state-details" hidden>
-      <dt>Saved device address</dt>
-      <dd id="saved-device-address"></dd>
+      <dt>Illuminated-frame capture</dt>
+      <dd id="light-capture-time"></dd>
 
-      <dt>Power</dt>
-      <dd id="saved-power"></dd>
-
-      <dt>Brightness</dt>
-      <dd id="saved-brightness"></dd>
-
-      <dt>Preset</dt>
-      <dd id="saved-preset"></dd>
-
-      <dt>Playlist</dt>
-      <dd id="saved-playlist"></dd>
-
-      <dt>Segments</dt>
-      <dd id="saved-segments"></dd>
-
-      <dt>Failsafe</dt>
-      <dd id="failsafe-status">
-        Not armed
-      </dd>
+      <dt>Difference processing</dt>
+      <dd id="processing-time"></dd>
 
       <dt>Restoration verification</dt>
-      <dd id="restoration-verification">
-        Not performed
-      </dd>
+      <dd id="restoration-result"></dd>
     </dl>
+
+    <div
+      id="canvas-results"
+      class="canvas-grid"
+      hidden
+    >
+      <figure>
+        <figcaption>Dark reference</figcaption>
+        <canvas
+          id="dark-canvas"
+          width="360"
+          height="640"
+        ></canvas>
+      </figure>
+
+      <figure>
+        <figcaption>LED illuminated</figcaption>
+        <canvas
+          id="light-canvas"
+          width="360"
+          height="640"
+        ></canvas>
+      </figure>
+
+      <figure>
+        <figcaption>
+          Difference image with detection overlay
+        </figcaption>
+        <canvas
+          id="difference-canvas"
+          width="360"
+          height="640"
+        ></canvas>
+      </figure>
+    </div>
   </section>
 
   <section class="card" aria-labelledby="diagnostics-heading">
@@ -581,35 +606,30 @@
     <pre id="diagnostic-log" aria-live="polite"></pre>
   </section>
 
+  <canvas
+    id="capture-canvas"
+    width="360"
+    height="640"
+    hidden
+  ></canvas>
+
   <script>
     "use strict";
 
-    const BUILD_ID = "0.0.3-phase1c.1";
+    const BUILD_ID = "0.0.4-phase2a";
 
-    const INACTIVITY_TIMEOUT_MS = 30000;
-    const MAX_SESSION_DURATION_MS = 300000;
+    const PROCESSING_WIDTH = 360;
+    const PROCESSING_HEIGHT = 640;
 
-    const TEST_BRIGHTNESS = 32;
-    const DEFAULT_MAX_PIXEL_INDEX = 255;
+    const FRAME_AVERAGE_COUNT = 5;
+    const FRAME_INTERVAL_MS = 50;
 
-    const ADDRESS_FLASH_DURATION_MS = 700;
-    const ADDRESS_SEQUENCE_PAUSE_MS = 500;
+    const DARK_SETTLING_MS = 500;
+    const LED_SETTLING_MS = 500;
 
-    const ADDRESS_TEST_SEQUENCE = [
-      0,
-      1,
-      2,
-      30,
-      31,
-      32,
-      33,
-      63,
-      64,
-      127,
-      128,
-      254,
-      255
-    ];
+    const RESTORE_TIMEOUT_MS = 30000;
+
+    const TEST_COLOR = "00FF00";
 
     const elements = {
       startCamera:
@@ -651,65 +671,83 @@
       requestDuration:
         document.querySelector("#request-duration"),
 
-      saveState:
-        document.querySelector("#save-state"),
-
-      enterTestMode:
-        document.querySelector("#enter-test-mode"),
-
-      restoreState:
-        document.querySelector("#restore-state"),
-
-      controlStatus:
-        document.querySelector("#control-status"),
-
       pixelIndex:
         document.querySelector("#pixel-index"),
 
-      previousPixel:
-        document.querySelector("#previous-pixel"),
+      differenceThreshold:
+        document.querySelector("#difference-threshold"),
 
-      flashSelectedPixel:
-        document.querySelector("#flash-selected-pixel"),
+      testBrightness:
+        document.querySelector("#test-brightness"),
 
-      nextPixel:
-        document.querySelector("#next-pixel"),
+      runExperiment:
+        document.querySelector("#run-experiment"),
 
-      runAddressSequence:
-        document.querySelector("#run-address-sequence"),
+      restoreNow:
+        document.querySelector("#restore-now"),
 
-      stopAddressSequence:
-        document.querySelector("#stop-address-sequence"),
+      experimentStatus:
+        document.querySelector("#experiment-status"),
 
-      pixelStatus:
-        document.querySelector("#pixel-status"),
+      experimentResults:
+        document.querySelector("#experiment-results"),
 
-      savedStateDetails:
-        document.querySelector("#saved-state-details"),
+      processingResolution:
+        document.querySelector("#processing-resolution"),
 
-      savedDeviceAddress:
-        document.querySelector("#saved-device-address"),
+      framesAveraged:
+        document.querySelector("#frames-averaged"),
 
-      savedPower:
-        document.querySelector("#saved-power"),
+      selectedLedResult:
+        document.querySelector("#selected-led-result"),
 
-      savedBrightness:
-        document.querySelector("#saved-brightness"),
+      thresholdResult:
+        document.querySelector("#threshold-result"),
 
-      savedPreset:
-        document.querySelector("#saved-preset"),
+      maximumDifference:
+        document.querySelector("#maximum-difference"),
 
-      savedPlaylist:
-        document.querySelector("#saved-playlist"),
+      meanDifference:
+        document.querySelector("#mean-difference"),
 
-      savedSegments:
-        document.querySelector("#saved-segments"),
+      changedPixelCount:
+        document.querySelector("#changed-pixel-count"),
 
-      failsafeStatus:
-        document.querySelector("#failsafe-status"),
+      changedImagePercent:
+        document.querySelector("#changed-image-percent"),
 
-      restorationVerification:
-        document.querySelector("#restoration-verification"),
+      boundingBox:
+        document.querySelector("#bounding-box"),
+
+      weightedCentroid:
+        document.querySelector("#weighted-centroid"),
+
+      darkCaptureTime:
+        document.querySelector("#dark-capture-time"),
+
+      lightCaptureTime:
+        document.querySelector("#light-capture-time"),
+
+      processingTime:
+        document.querySelector("#processing-time"),
+
+      restorationResult:
+        document.querySelector("#restoration-result"),
+
+      canvasResults:
+        document.querySelector("#canvas-results"),
+
+      captureCanvas:
+        document.querySelector("#capture-canvas"),
+
+      darkCanvas:
+        document.querySelector("#dark-canvas"),
+
+      lightCanvas:
+        document.querySelector("#light-canvas"),
+
+      differenceCanvas:
+        document.querySelector("#difference-canvas"),
 
       buildId:
         document.querySelector("#build-id"),
@@ -737,25 +775,37 @@
     };
 
     let cameraStream = null;
+    let cameraReady = false;
+
+    let wledConnected = false;
+    let reportedLedCount = null;
 
     let savedWledState = null;
     let savedWledBaseUrl = null;
 
-    let reportedLedCount = null;
-
-    let testModeActive = false;
-    let restoreRequested = false;
-
-    let inactivityTimer = null;
-    let maximumSessionTimer = null;
-
-    let activePixelOperation = null;
+    let restoreTimer = null;
     let restorationPromise = null;
 
-    let addressSequenceRunning = false;
-    let addressSequenceCancelled = false;
+    let experimentRunning = false;
 
     const logEntries = [];
+
+    const captureContext =
+      elements.captureCanvas.getContext(
+        "2d",
+        {
+          willReadFrequently: true
+        }
+      );
+
+    const darkContext =
+      elements.darkCanvas.getContext("2d");
+
+    const lightContext =
+      elements.lightCanvas.getContext("2d");
+
+    const differenceContext =
+      elements.differenceCanvas.getContext("2d");
 
     function setStatus(
       element,
@@ -869,252 +919,43 @@
       );
     }
 
-    function requireSavedState() {
-      if (
-        !savedWledState ||
-        !savedWledBaseUrl
-      ) {
-        throw new Error(
-          "No WLED state has been saved. " +
-          "Use Read and save state first."
-        );
-      }
-
-      const currentBaseUrl =
-        getCurrentWledBaseUrl();
-
-      if (
-        currentBaseUrl !==
-        savedWledBaseUrl
-      ) {
-        throw new Error(
-          "The WLED address has changed. " +
-          "Restoration to a different device is refused."
-        );
-      }
+    function updateExperimentAvailability() {
+      elements.runExperiment.disabled =
+        !cameraReady ||
+        !wledConnected ||
+        experimentRunning ||
+        restorationPromise !== null;
     }
 
-    function requireActiveTestMode() {
-      requireSavedState();
-
-      if (!testModeActive) {
-        throw new Error(
-          "Enter test mode before flashing LEDs."
-        );
-      }
-
-      if (restoreRequested) {
-        throw new Error(
-          "WLED restoration is already in progress."
-        );
-      }
-    }
-
-    function getMaximumPixelIndex() {
-      if (
-        Number.isInteger(reportedLedCount) &&
-        reportedLedCount > 0
-      ) {
-        return reportedLedCount - 1;
-      }
-
-      return DEFAULT_MAX_PIXEL_INDEX;
-    }
-
-    function getSelectedPixelIndex() {
-      const parsed =
+    function parseIntegerInput(
+      element,
+      minimum,
+      maximum,
+      label
+    ) {
+      const value =
         Number.parseInt(
-          elements.pixelIndex.value,
+          element.value,
           10
         );
 
-      if (!Number.isInteger(parsed)) {
+      if (!Number.isInteger(value)) {
         throw new Error(
-          "Enter a whole-number LED index."
+          `${label} must be a whole number.`
         );
       }
-
-      const maximum =
-        getMaximumPixelIndex();
 
       if (
-        parsed < 0 ||
-        parsed > maximum
+        value < minimum ||
+        value > maximum
       ) {
         throw new Error(
-          `LED index must be between 0 and ${maximum}.`
+          `${label} must be between ` +
+          `${minimum} and ${maximum}.`
         );
       }
 
-      return parsed;
-    }
-
-    function setPixelIndex(index) {
-      const maximum =
-        getMaximumPixelIndex();
-
-      const clamped =
-        Math.max(
-          0,
-          Math.min(maximum, index)
-        );
-
-      elements.pixelIndex.value =
-        String(clamped);
-    }
-
-    function setPixelControlsEnabled(enabled) {
-      const usable =
-        enabled &&
-        testModeActive &&
-        !restoreRequested &&
-        !addressSequenceRunning;
-
-      elements.pixelIndex.disabled =
-        !usable;
-
-      elements.previousPixel.disabled =
-        !usable;
-
-      elements.flashSelectedPixel.disabled =
-        !usable;
-
-      elements.nextPixel.disabled =
-        !usable;
-
-      elements.runAddressSequence.disabled =
-        !usable;
-
-      if (!addressSequenceRunning) {
-        elements.stopAddressSequence.disabled =
-          true;
-      }
-    }
-
-    function updateFailsafeDisplay() {
-      if (!testModeActive) {
-        elements.failsafeStatus.textContent =
-          "Not armed";
-
-        return;
-      }
-
-      if (restoreRequested) {
-        elements.failsafeStatus.textContent =
-          "Restoration in progress";
-
-        return;
-      }
-
-      elements.failsafeStatus.textContent =
-        "30-second inactivity timeout; " +
-        "five-minute maximum session";
-    }
-
-    function clearSessionTimers() {
-      if (inactivityTimer !== null) {
-        window.clearTimeout(inactivityTimer);
-        inactivityTimer = null;
-      }
-
-      if (maximumSessionTimer !== null) {
-        window.clearTimeout(maximumSessionTimer);
-        maximumSessionTimer = null;
-      }
-
-      updateFailsafeDisplay();
-    }
-
-    function resetInactivityTimer(
-      reason = "Activity completed"
-    ) {
-      if (
-        !testModeActive ||
-        restoreRequested
-      ) {
-        return;
-      }
-
-      if (inactivityTimer !== null) {
-        window.clearTimeout(inactivityTimer);
-      }
-
-      inactivityTimer =
-        window.setTimeout(
-          () => {
-            inactivityTimer = null;
-
-            log(
-              "WLED inactivity failsafe activated.",
-              {
-                timeoutMs:
-                  INACTIVITY_TIMEOUT_MS
-              }
-            );
-
-            void restoreSavedState(
-              "Automatic inactivity failsafe"
-            );
-          },
-          INACTIVITY_TIMEOUT_MS
-        );
-
-      updateFailsafeDisplay();
-
-      log(
-        "WLED inactivity timer reset.",
-        {
-          reason,
-          timeoutMs:
-            INACTIVITY_TIMEOUT_MS
-        }
-      );
-    }
-
-    function startMaximumSessionTimer() {
-      if (maximumSessionTimer !== null) {
-        window.clearTimeout(
-          maximumSessionTimer
-        );
-      }
-
-      maximumSessionTimer =
-        window.setTimeout(
-          () => {
-            maximumSessionTimer = null;
-
-            log(
-              "WLED maximum-session failsafe activated.",
-              {
-                timeoutMs:
-                  MAX_SESSION_DURATION_MS
-              }
-            );
-
-            void restoreSavedState(
-              "Automatic five-minute session limit"
-            );
-          },
-          MAX_SESSION_DURATION_MS
-        );
-    }
-
-    function armSessionFailsafes() {
-      clearSessionTimers();
-      startMaximumSessionTimer();
-      resetInactivityTimer(
-        "Test mode entered"
-      );
-
-      log(
-        "WLED restoration failsafes armed.",
-        {
-          inactivityTimeoutMs:
-            INACTIVITY_TIMEOUT_MS,
-          maximumSessionDurationMs:
-            MAX_SESSION_DURATION_MS
-        }
-      );
+      return value;
     }
 
     async function startCamera() {
@@ -1127,10 +968,6 @@
           elements.cameraStatus,
           "This browser does not expose the camera API.",
           "error"
-        );
-
-        log(
-          "Camera test failed: getUserMedia is unavailable."
         );
 
         return;
@@ -1172,6 +1009,25 @@
         elements.cameraPreview.hidden =
           false;
 
+        await elements.cameraPreview.play();
+
+        if (
+          elements.cameraPreview.readyState < 2
+        ) {
+          await new Promise((resolve) => {
+            elements.cameraPreview
+              .addEventListener(
+                "loadeddata",
+                resolve,
+                {
+                  once: true
+                }
+              );
+          });
+        }
+
+        cameraReady = true;
+
         elements.stopCamera.disabled =
           false;
 
@@ -1190,20 +1046,12 @@
             ? track.getCapabilities()
             : "Unavailable";
 
-        const width =
-          settings.width || "unknown";
-
-        const height =
-          settings.height || "unknown";
-
-        const facingMode =
-          settings.facingMode ||
-          "unspecified";
-
         setStatus(
           elements.cameraStatus,
-          `Camera active: ${width} x ` +
-          `${height}, ${facingMode}.`,
+          `Camera active: ` +
+          `${settings.width || "unknown"} x ` +
+          `${settings.height || "unknown"}, ` +
+          `${settings.frameRate || "unknown"} fps.`,
           "success"
         );
 
@@ -1215,12 +1063,15 @@
           }
         );
       } catch (error) {
+        cameraReady = false;
+
         elements.startCamera.disabled =
           false;
 
         setStatus(
           elements.cameraStatus,
-          `Camera failed: ${describeError(error)}`,
+          `Camera failed: ` +
+          `${describeError(error)}`,
           "error"
         );
 
@@ -1232,6 +1083,8 @@
           }
         );
       }
+
+      updateExperimentAvailability();
     }
 
     function stopCamera() {
@@ -1245,6 +1098,7 @@
       }
 
       cameraStream = null;
+      cameraReady = false;
 
       elements.cameraPreview.srcObject =
         null;
@@ -1264,6 +1118,8 @@
       );
 
       log("Camera stopped.");
+
+      updateExperimentAvailability();
     }
 
     async function requestWledJson(
@@ -1299,8 +1155,7 @@
             credentials: "omit",
 
             headers: {
-              "Accept":
-                "application/json",
+              "Accept": "application/json",
 
               ...(options.body
                 ? {
@@ -1370,47 +1225,23 @@
     }
 
     async function testWledConnection() {
-      let baseUrl;
-
-      try {
-        baseUrl =
-          getCurrentWledBaseUrl();
-      } catch (error) {
-        setStatus(
-          elements.wledStatus,
-          describeError(error),
-          "error"
-        );
-
-        return;
-      }
-
-      const requestUrl =
-        `${baseUrl}/json/info`;
-
       elements.testWled.disabled =
         true;
 
       elements.wledDetails.hidden =
         true;
 
-      setStatus(
-        elements.wledStatus,
-        `Requesting ${requestUrl} ...`
-      );
-
-      log(
-        "Starting read-only WLED request.",
-        {
-          url: requestUrl,
-          pageOrigin:
-            window.location.origin,
-          secureContext:
-            window.isSecureContext
-        }
-      );
+      wledConnected = false;
 
       try {
+        const baseUrl =
+          getCurrentWledBaseUrl();
+
+        setStatus(
+          elements.wledStatus,
+          `Requesting ${baseUrl}/json/info ...`
+        );
+
         const result =
           await requestWledJson(
             "/json/info"
@@ -1443,6 +1274,24 @@
             String(
               reportedLedCount - 1
             );
+
+          const currentIndex =
+            Number.parseInt(
+              elements.pixelIndex.value,
+              10
+            );
+
+          if (
+            !Number.isInteger(currentIndex) ||
+            currentIndex >= reportedLedCount
+          ) {
+            elements.pixelIndex.value =
+              String(
+                Math.floor(
+                  reportedLedCount / 2
+                )
+              );
+          }
         }
 
         elements.deviceName.textContent =
@@ -1466,9 +1315,11 @@
         elements.wledDetails.hidden =
           false;
 
+        wledConnected = true;
+
         setStatus(
           elements.wledStatus,
-          "Read-only WLED connection succeeded.",
+          "WLED connection succeeded.",
           "success"
         );
 
@@ -1498,7 +1349,6 @@
         log(
           "WLED connection failed.",
           {
-            requestUrl,
             error:
               describeError(error)
           }
@@ -1506,194 +1356,99 @@
       } finally {
         elements.testWled.disabled =
           false;
+
+        updateExperimentAvailability();
       }
     }
 
-    async function saveCurrentState() {
+    function clearRestoreTimer() {
+      if (restoreTimer !== null) {
+        window.clearTimeout(
+          restoreTimer
+        );
+
+        restoreTimer = null;
+      }
+    }
+
+    function armRestoreTimer() {
+      clearRestoreTimer();
+
+      restoreTimer =
+        window.setTimeout(
+          () => {
+            restoreTimer = null;
+
+            log(
+              "Frame-capture restoration failsafe activated."
+            );
+
+            void restoreSavedState(
+              "Automatic Phase 2A failsafe"
+            );
+          },
+          RESTORE_TIMEOUT_MS
+        );
+    }
+
+    async function saveCurrentWledState() {
+      const result =
+        await requestWledJson(
+          "/json/state"
+        );
+
       if (
-        testModeActive ||
-        restoreRequested
+        !result.data ||
+        typeof result.data !== "object"
       ) {
-        setStatus(
-          elements.controlStatus,
-          "Restore the current test session before saving another state.",
-          "warning"
+        throw new Error(
+          "WLED did not return a valid state object."
         );
-
-        return;
       }
 
-      elements.saveState.disabled =
-        true;
+      savedWledState =
+        cloneValue(result.data);
 
-      setStatus(
-        elements.controlStatus,
-        "Reading current WLED state..."
-      );
+      savedWledBaseUrl =
+        getCurrentWledBaseUrl();
 
-      try {
-        const baseUrl =
-          getCurrentWledBaseUrl();
-
-        const result =
-          await requestWledJson(
-            "/json/state"
-          );
-
-        if (
-          !result.data ||
-          typeof result.data !== "object"
-        ) {
-          throw new Error(
-            "WLED did not return a valid state object."
-          );
+      log(
+        "WLED state saved for Phase 2A.",
+        {
+          address:
+            savedWledBaseUrl,
+          durationMs:
+            result.duration,
+          brightness:
+            savedWledState.bri,
+          preset:
+            savedWledState.ps,
+          playlist:
+            savedWledState.pl,
+          segmentCount:
+            Array.isArray(
+              savedWledState.seg
+            )
+              ? savedWledState.seg.length
+              : 0
         }
-
-        savedWledState =
-          cloneValue(result.data);
-
-        savedWledBaseUrl =
-          baseUrl;
-
-        const segments =
-          Array.isArray(
-            savedWledState.seg
-          )
-            ? savedWledState.seg
-            : [];
-
-        elements.savedDeviceAddress
-          .textContent =
-          savedWledBaseUrl;
-
-        elements.savedPower.textContent =
-          savedWledState.on
-            ? "On"
-            : "Off";
-
-        elements.savedBrightness
-          .textContent =
-          String(
-            savedWledState.bri ??
-            "Not reported"
-          );
-
-        elements.savedPreset
-          .textContent =
-          String(
-            savedWledState.ps ??
-            "Not reported"
-          );
-
-        elements.savedPlaylist
-          .textContent =
-          String(
-            savedWledState.pl ??
-            "Not reported"
-          );
-
-        elements.savedSegments
-          .textContent =
-          String(segments.length);
-
-        elements.restorationVerification
-          .textContent =
-          "Not performed";
-
-        elements.savedStateDetails.hidden =
-          false;
-
-        elements.enterTestMode.disabled =
-          false;
-
-        elements.restoreState.disabled =
-          false;
-
-        setPixelControlsEnabled(false);
-
-        setStatus(
-          elements.controlStatus,
-          "WLED state saved. Ready to enter test mode.",
-          "success"
-        );
-
-        setStatus(
-          elements.pixelStatus,
-          "Enter test mode before flashing individual LEDs."
-        );
-
-        log(
-          "WLED state saved.",
-          {
-            address:
-              savedWledBaseUrl,
-            durationMs:
-              result.duration,
-            power:
-              savedWledState.on,
-            brightness:
-              savedWledState.bri,
-            preset:
-              savedWledState.ps,
-            playlist:
-              savedWledState.pl,
-            segmentCount:
-              segments.length,
-            state:
-              savedWledState
-          }
-        );
-      } catch (error) {
-        setStatus(
-          elements.controlStatus,
-          `Could not save state: ` +
-          `${describeError(error)}`,
-          "error"
-        );
-
-        log(
-          "Could not save WLED state.",
-          {
-            error:
-              describeError(error)
-          }
-        );
-      } finally {
-        elements.saveState.disabled =
-          false;
-      }
+      );
     }
 
-    async function enterWledTestMode() {
-      requireSavedState();
-
-      if (testModeActive) {
+    async function enterBlackTestMode(
+      brightness
+    ) {
+      if (
+        !savedWledState ||
+        !Array.isArray(savedWledState.seg)
+      ) {
         throw new Error(
-          "Test mode is already active."
-        );
-      }
-
-      if (restoreRequested) {
-        throw new Error(
-          "Restoration is in progress."
-        );
-      }
-
-      const segments =
-        Array.isArray(
-          savedWledState.seg
-        )
-          ? savedWledState.seg
-          : [];
-
-      if (segments.length === 0) {
-        throw new Error(
-          "The saved WLED state contains no segments."
+          "No valid WLED state has been saved."
         );
       }
 
       const blackSegments =
-        segments.map(
+        savedWledState.seg.map(
           (
             segment,
             arrayIndex
@@ -1717,11 +1472,6 @@
           })
         );
 
-      setStatus(
-        elements.controlStatus,
-        "Entering low-brightness test mode..."
-      );
-
       const result =
         await requestWledJson(
           "/json/state",
@@ -1730,7 +1480,7 @@
 
             body: {
               on: true,
-              bri: TEST_BRIGHTNESS,
+              bri: brightness,
               transition: 0,
               pl: -1,
               seg: blackSegments,
@@ -1739,40 +1489,12 @@
           }
         );
 
-      testModeActive = true;
-      restoreRequested = false;
-
-      elements.saveState.disabled =
-        true;
-
-      elements.enterTestMode.disabled =
-        true;
-
-      elements.restoreState.disabled =
-        false;
-
-      setPixelControlsEnabled(true);
-      armSessionFailsafes();
-
-      setStatus(
-        elements.controlStatus,
-        "Test mode active. All configured segments should be black.",
-        "success"
-      );
-
-      setStatus(
-        elements.pixelStatus,
-        "Test mode active. Select an LED index to flash.",
-        "success"
-      );
-
       log(
-        "WLED entered test mode.",
+        "WLED entered Phase 2A black test mode.",
         {
+          brightness,
           durationMs:
             result.duration,
-          brightness:
-            TEST_BRIGHTNESS,
           segmentIds:
             blackSegments.map(
               (segment) =>
@@ -1780,11 +1502,14 @@
             )
         }
       );
+
+      armRestoreTimer();
     }
 
     async function setIndividualPixel(
       pixelIndex,
-      color
+      color,
+      brightness
     ) {
       return requestWledJson(
         "/json/state",
@@ -1793,7 +1518,7 @@
 
           body: {
             on: true,
-            bri: TEST_BRIGHTNESS,
+            bri: brightness,
             transition: 0,
 
             seg: [
@@ -1814,269 +1539,428 @@
       );
     }
 
-    async function performPixelFlash(
-      pixelIndex,
-      durationMs
+    async function averageVideoFrames(
+      frameCount
     ) {
-      requireActiveTestMode();
-
-      const maximum =
-        getMaximumPixelIndex();
-
-      if (
-        !Number.isInteger(pixelIndex) ||
-        pixelIndex < 0 ||
-        pixelIndex > maximum
-      ) {
+      if (!cameraReady) {
         throw new Error(
-          `LED index must be between 0 and ${maximum}.`
+          "The camera is not ready."
         );
       }
 
-      setStatus(
-        elements.pixelStatus,
-        `Flashing segment 0 LED index ` +
-        `${pixelIndex} in green...`
-      );
+      const pixelCount =
+        PROCESSING_WIDTH *
+        PROCESSING_HEIGHT;
 
-      const onResult =
-        await setIndividualPixel(
-          pixelIndex,
-          "00FF00"
+      const sums =
+        new Uint32Array(
+          pixelCount * 4
         );
 
-      await delay(durationMs);
+      const captureStart =
+        performance.now();
 
-      /*
-       * Complete the matching off command even if
-       * restoration was requested during the delay.
-       * Restoration waits for this operation to finish.
-       */
-      const offResult =
-        await setIndividualPixel(
-          pixelIndex,
-          "000000"
+      for (
+        let frame = 0;
+        frame < frameCount;
+        frame += 1
+      ) {
+        captureContext.drawImage(
+          elements.cameraPreview,
+          0,
+          0,
+          PROCESSING_WIDTH,
+          PROCESSING_HEIGHT
         );
 
-      log(
-        "Individual LED flash completed.",
-        {
-          segmentId: 0,
-          requestedPixelIndex:
-            pixelIndex,
-          color: "00FF00",
-          brightness:
-            TEST_BRIGHTNESS,
-          flashDurationMs:
-            durationMs,
-          onRequestMs:
-            onResult.duration,
-          offRequestMs:
-            offResult.duration
+        const imageData =
+          captureContext.getImageData(
+            0,
+            0,
+            PROCESSING_WIDTH,
+            PROCESSING_HEIGHT
+          );
+
+        const data =
+          imageData.data;
+
+        for (
+          let index = 0;
+          index < data.length;
+          index += 4
+        ) {
+          sums[index] +=
+            data[index];
+
+          sums[index + 1] +=
+            data[index + 1];
+
+          sums[index + 2] +=
+            data[index + 2];
+
+          sums[index + 3] +=
+            data[index + 3];
         }
-      );
+
+        if (
+          frame <
+          frameCount - 1
+        ) {
+          await delay(
+            FRAME_INTERVAL_MS
+          );
+        }
+      }
+
+      const averagedData =
+        new Uint8ClampedArray(
+          pixelCount * 4
+        );
+
+      for (
+        let index = 0;
+        index < averagedData.length;
+        index += 4
+      ) {
+        averagedData[index] =
+          Math.round(
+            sums[index] /
+            frameCount
+          );
+
+        averagedData[index + 1] =
+          Math.round(
+            sums[index + 1] /
+            frameCount
+          );
+
+        averagedData[index + 2] =
+          Math.round(
+            sums[index + 2] /
+            frameCount
+          );
+
+        averagedData[index + 3] =
+          255;
+      }
+
+      const duration =
+        Math.round(
+          performance.now() -
+          captureStart
+        );
 
       return {
-        onResult,
-        offResult
+        data:
+          averagedData,
+        duration
       };
     }
 
-    async function flashPixelIndex(
-      pixelIndex,
-      durationMs =
-        ADDRESS_FLASH_DURATION_MS
+    function putFrameOnCanvas(
+      context,
+      frameData
     ) {
-      if (activePixelOperation) {
-        throw new Error(
-          "Another pixel operation is still running."
-        );
-      }
-
-      activePixelOperation =
-        performPixelFlash(
-          pixelIndex,
-          durationMs
+      const imageData =
+        new ImageData(
+          new Uint8ClampedArray(
+            frameData
+          ),
+          PROCESSING_WIDTH,
+          PROCESSING_HEIGHT
         );
 
-      try {
-        const result =
-          await activePixelOperation;
-
-        if (!restoreRequested) {
-          setStatus(
-            elements.pixelStatus,
-            `LED index ${pixelIndex} flash completed.`,
-            "success"
-          );
-
-          resetInactivityTimer(
-            `LED index ${pixelIndex} flash completed`
-          );
-        }
-
-        return result;
-      } finally {
-        activePixelOperation = null;
-      }
-    }
-
-    async function flashSelectedPixel() {
-      const pixelIndex =
-        getSelectedPixelIndex();
-
-      await flashPixelIndex(
-        pixelIndex
+      context.putImageData(
+        imageData,
+        0,
+        0
       );
     }
 
-    async function runAddressBoundarySequence() {
-      if (
-        addressSequenceRunning ||
-        restoreRequested
+    function analyzeDifference(
+      darkFrame,
+      lightFrame,
+      threshold
+    ) {
+      const processingStart =
+        performance.now();
+
+      const output =
+        new Uint8ClampedArray(
+          darkFrame.length
+        );
+
+      let maximumDifference = 0;
+      let differenceSum = 0;
+
+      let changedPixels = 0;
+
+      let minimumX =
+        PROCESSING_WIDTH;
+
+      let minimumY =
+        PROCESSING_HEIGHT;
+
+      let maximumX = -1;
+      let maximumY = -1;
+
+      let weightedX = 0;
+      let weightedY = 0;
+      let totalWeight = 0;
+
+      const totalPixels =
+        PROCESSING_WIDTH *
+        PROCESSING_HEIGHT;
+
+      for (
+        let offset = 0;
+        offset < darkFrame.length;
+        offset += 4
       ) {
-        return;
-      }
+        const redDifference =
+          Math.abs(
+            lightFrame[offset] -
+            darkFrame[offset]
+          );
 
-      requireActiveTestMode();
+        const greenDifference =
+          Math.abs(
+            lightFrame[offset + 1] -
+            darkFrame[offset + 1]
+          );
 
-      addressSequenceRunning = true;
-      addressSequenceCancelled = false;
+        const blueDifference =
+          Math.abs(
+            lightFrame[offset + 2] -
+            darkFrame[offset + 2]
+          );
 
-      setPixelControlsEnabled(false);
+        const intensity =
+          Math.max(
+            redDifference,
+            greenDifference,
+            blueDifference
+          );
 
-      elements.stopAddressSequence.disabled =
-        false;
+        maximumDifference =
+          Math.max(
+            maximumDifference,
+            intensity
+          );
 
-      resetInactivityTimer(
-        "Boundary sequence started"
-      );
+        differenceSum +=
+          intensity;
 
-      log(
-        "Starting physical-index boundary sequence.",
-        {
-          indices:
-            ADDRESS_TEST_SEQUENCE,
-          flashDurationMs:
-            ADDRESS_FLASH_DURATION_MS,
-          pauseMs:
-            ADDRESS_SEQUENCE_PAUSE_MS
-        }
-      );
+        /*
+         * The visible difference image uses the
+         * actual per-channel absolute difference
+         * multiplied by two for readability.
+         */
+        output[offset] =
+          Math.min(
+            255,
+            redDifference * 2
+          );
 
-      try {
-        for (
-          let position = 0;
-          position <
-            ADDRESS_TEST_SEQUENCE.length;
-          position += 1
-        ) {
-          if (
-            addressSequenceCancelled ||
-            restoreRequested
-          ) {
-            break;
-          }
+        output[offset + 1] =
+          Math.min(
+            255,
+            greenDifference * 2
+          );
 
-          const index =
-            ADDRESS_TEST_SEQUENCE[
-              position
-            ];
+        output[offset + 2] =
+          Math.min(
+            255,
+            blueDifference * 2
+          );
 
-          const maximum =
-            getMaximumPixelIndex();
+        output[offset + 3] =
+          255;
 
-          if (index > maximum) {
-            log(
-              "Boundary-sequence index skipped because it exceeds " +
-              "the reported LED count.",
-              {
-                index,
-                maximum
-              }
+        if (intensity >= threshold) {
+          const pixelNumber =
+            offset / 4;
+
+          const x =
+            pixelNumber %
+            PROCESSING_WIDTH;
+
+          const y =
+            Math.floor(
+              pixelNumber /
+              PROCESSING_WIDTH
             );
 
-            continue;
-          }
+          changedPixels += 1;
 
-          setPixelIndex(index);
+          minimumX =
+            Math.min(
+              minimumX,
+              x
+            );
 
-          setStatus(
-            elements.pixelStatus,
-            `Boundary test ` +
-            `${position + 1} of ` +
-            `${ADDRESS_TEST_SEQUENCE.length}: ` +
-            `LED index ${index}`
-          );
+          minimumY =
+            Math.min(
+              minimumY,
+              y
+            );
 
-          await flashPixelIndex(
-            index,
-            ADDRESS_FLASH_DURATION_MS
-          );
+          maximumX =
+            Math.max(
+              maximumX,
+              x
+            );
 
-          if (
-            addressSequenceCancelled ||
-            restoreRequested
-          ) {
-            break;
-          }
+          maximumY =
+            Math.max(
+              maximumY,
+              y
+            );
 
-          await delay(
-            ADDRESS_SEQUENCE_PAUSE_MS
-          );
+          const weight =
+            intensity - threshold + 1;
+
+          weightedX +=
+            x * weight;
+
+          weightedY +=
+            y * weight;
+
+          totalWeight +=
+            weight;
         }
+      }
 
-        if (
-          !addressSequenceCancelled &&
-          !restoreRequested
-        ) {
-          setStatus(
-            elements.pixelStatus,
-            "Boundary sequence completed. " +
-            "Review the physical LEDs, then restore the saved state.",
-            "success"
-          );
+      const meanDifference =
+        differenceSum /
+        totalPixels;
 
-          resetInactivityTimer(
-            "Boundary sequence completed"
-          );
+      const changedPercent =
+        (
+          changedPixels /
+          totalPixels
+        ) * 100;
 
-          log(
-            "Physical-index boundary sequence completed."
-          );
-        }
-      } catch (error) {
-        setStatus(
-          elements.pixelStatus,
-          `Boundary sequence failed: ` +
-          `${describeError(error)}`,
-          "error"
+      let boundingBox = null;
+      let centroid = null;
+
+      if (
+        changedPixels > 0 &&
+        totalWeight > 0
+      ) {
+        boundingBox = {
+          x:
+            minimumX,
+          y:
+            minimumY,
+          width:
+            maximumX -
+            minimumX +
+            1,
+          height:
+            maximumY -
+            minimumY +
+            1
+        };
+
+        centroid = {
+          x:
+            weightedX /
+            totalWeight,
+          y:
+            weightedY /
+            totalWeight
+        };
+      }
+
+      const duration =
+        Math.round(
+          performance.now() -
+          processingStart
         );
 
-        log(
-          "Physical-index boundary sequence failed.",
-          {
-            error:
-              describeError(error)
-          }
+      return {
+        output,
+        maximumDifference,
+        meanDifference,
+        changedPixels,
+        changedPercent,
+        boundingBox,
+        centroid,
+        duration
+      };
+    }
+
+    function displayDifferenceResult(
+      analysis
+    ) {
+      putFrameOnCanvas(
+        differenceContext,
+        analysis.output
+      );
+
+      if (analysis.boundingBox) {
+        differenceContext.save();
+
+        differenceContext.lineWidth = 3;
+        differenceContext.strokeStyle =
+          "#ffff00";
+
+        differenceContext.strokeRect(
+          analysis.boundingBox.x,
+          analysis.boundingBox.y,
+          analysis.boundingBox.width,
+          analysis.boundingBox.height
         );
 
-        void restoreSavedState(
-          "Recovery after boundary-sequence failure"
+        differenceContext.restore();
+      }
+
+      if (analysis.centroid) {
+        differenceContext.save();
+
+        differenceContext.strokeStyle =
+          "#ff00ff";
+
+        differenceContext.lineWidth = 2;
+
+        differenceContext.beginPath();
+
+        differenceContext.arc(
+          analysis.centroid.x,
+          analysis.centroid.y,
+          8,
+          0,
+          Math.PI * 2
         );
-      } finally {
-        addressSequenceRunning =
-          false;
 
-        elements.stopAddressSequence.disabled =
-          true;
+        differenceContext.stroke();
 
-        if (
-          testModeActive &&
-          !restoreRequested
-        ) {
-          setPixelControlsEnabled(true);
-        }
+        differenceContext.beginPath();
+
+        differenceContext.moveTo(
+          analysis.centroid.x - 12,
+          analysis.centroid.y
+        );
+
+        differenceContext.lineTo(
+          analysis.centroid.x + 12,
+          analysis.centroid.y
+        );
+
+        differenceContext.moveTo(
+          analysis.centroid.x,
+          analysis.centroid.y - 12
+        );
+
+        differenceContext.lineTo(
+          analysis.centroid.x,
+          analysis.centroid.y + 12
+        );
+
+        differenceContext.stroke();
+
+        differenceContext.restore();
       }
     }
 
@@ -2135,12 +2019,6 @@
         actual.ledmap
       );
 
-      compareField(
-        "mainseg",
-        expected.mainseg,
-        actual.mainseg
-      );
-
       const expectedSegments =
         Array.isArray(expected.seg)
           ? expected.seg
@@ -2157,13 +2035,13 @@
         actualSegments.length
       );
 
-      const comparedCount =
+      const segmentCount =
         Math.min(
           expectedSegments.length,
           actualSegments.length
         );
 
-      const segmentFields = [
+      const fields = [
         "id",
         "start",
         "stop",
@@ -2184,21 +2062,18 @@
       ];
 
       for (
-        let index = 0;
-        index < comparedCount;
-        index += 1
+        let segmentIndex = 0;
+        segmentIndex < segmentCount;
+        segmentIndex += 1
       ) {
-        for (
-          const field of
-          segmentFields
-        ) {
+        for (const field of fields) {
           compareField(
-            `seg[${index}].${field}`,
+            `seg[${segmentIndex}].${field}`,
             expectedSegments[
-              index
+              segmentIndex
             ]?.[field],
             actualSegments[
-              index
+              segmentIndex
             ]?.[field]
           );
         }
@@ -2207,129 +2082,35 @@
       return differences;
     }
 
-    async function verifyRestoredState() {
-      await delay(350);
-
-      const result =
-        await requestWledJson(
-          "/json/state"
-        );
-
+    async function performRestoration(
+      reason
+    ) {
       if (
-        !result.data ||
-        typeof result.data !== "object"
+        !savedWledState ||
+        !savedWledBaseUrl
       ) {
-        throw new Error(
-          "WLED did not return a valid state while verifying restoration."
-        );
-      }
-
-      const differences =
-        compareRestoredState(
-          savedWledState,
-          result.data
-        );
-
-      if (
-        differences.length === 0
-      ) {
-        elements.restorationVerification
-          .textContent =
-          "Passed: no material differences found";
-
-        log(
-          "Restoration verification passed.",
-          {
-            durationMs:
-              result.duration
-          }
-        );
-
         return {
-          passed: true,
+          passed: false,
+          skipped: true,
           differences: []
         };
       }
 
-      elements.restorationVerification
-        .textContent =
-        `Review required: ` +
-        `${differences.length} difference(s)`;
-
-      log(
-        "Restoration verification found differences.",
-        {
-          durationMs:
-            result.duration,
-          differences
-        }
-      );
-
-      return {
-        passed: false,
-        differences
-      };
-    }
-
-    async function performRestoration(reason) {
-      requireSavedState();
-
-      restoreRequested = true;
-      addressSequenceCancelled = true;
-
-      clearSessionTimers();
-
-      setPixelControlsEnabled(false);
-
-      elements.stopAddressSequence.disabled =
-        true;
-
-      elements.saveState.disabled =
-        true;
-
-      elements.enterTestMode.disabled =
-        true;
-
-      elements.restoreState.disabled =
-        true;
-
-      updateFailsafeDisplay();
+      clearRestoreTimer();
 
       setStatus(
-        elements.controlStatus,
-        "Waiting for active LED operations to finish..."
-      );
-
-      /*
-       * If a pixel flash is active, wait for both its on
-       * and matching off request before restoring WLED.
-       */
-      if (activePixelOperation) {
-        try {
-          await activePixelOperation;
-        } catch (error) {
-          log(
-            "Active pixel operation failed before restoration.",
-            {
-              error:
-                describeError(error)
-            }
-          );
-        }
-      }
-
-      setStatus(
-        elements.controlStatus,
+        elements.experimentStatus,
         "Restoring saved WLED state..."
       );
+
+      elements.restoreNow.disabled =
+        true;
 
       const restorePayload =
         cloneValue(savedWledState);
 
       restorePayload.transition = 0;
       restorePayload.v = true;
-
-      delete restorePayload.error;
 
       const result =
         await requestWledJson(
@@ -2356,13 +2137,10 @@
             body: {
               ps:
                 savedWledState.ps,
-
               on:
                 savedWledState.on,
-
               bri:
                 savedWledState.bri,
-
               transition: 0,
               v: true
             }
@@ -2372,72 +2150,61 @@
         presetReloaded = true;
       }
 
+      await delay(350);
+
       const verification =
-        await verifyRestoredState();
+        await requestWledJson(
+          "/json/state"
+        );
 
-      testModeActive = false;
+      const differences =
+        compareRestoredState(
+          savedWledState,
+          verification.data
+        );
 
-      setPixelControlsEnabled(false);
+      const passed =
+        differences.length === 0;
 
-      elements.saveState.disabled =
-        false;
-
-      elements.enterTestMode.disabled =
-        false;
-
-      elements.restoreState.disabled =
-        false;
-
-      elements.failsafeStatus.textContent =
-        "Not armed";
-
-      setStatus(
-        elements.controlStatus,
-        verification.passed
-          ? "Saved WLED state restored and verified."
-          : "Saved state was restored, but verification found differences.",
-        verification.passed
-          ? "success"
-          : "warning"
-      );
-
-      setStatus(
-        elements.pixelStatus,
-        "Pixel-addressing test is no longer active."
-      );
+      elements.restorationResult
+        .textContent =
+        passed
+          ? "Passed: no material differences"
+          : `Review required: ` +
+            `${differences.length} difference(s)`;
 
       log(
         "Saved WLED state restored.",
         {
           reason,
-          durationMs:
+          restoreRequestMs:
             result.duration,
+          verificationRequestMs:
+            verification.duration,
           presetReloaded,
           restorationVerified:
-            verification.passed,
-          differenceCount:
-            verification
-              .differences.length
+            passed,
+          differences
         }
       );
 
-      return verification;
+      savedWledState = null;
+      savedWledBaseUrl = null;
+
+      return {
+        passed,
+        differences
+      };
     }
 
     function restoreSavedState(
       reason = "Manual restoration"
     ) {
-      /*
-       * All callers receive the same promise while a restore
-       * is active. This prevents manual and automatic restores
-       * from running concurrently.
-       */
       if (restorationPromise) {
         log(
-          "Restoration request joined the operation already in progress.",
+          "Additional restoration request joined the active restoration.",
           {
-            additionalReason:
-              reason
+            reason
           }
         );
 
@@ -2448,17 +2215,14 @@
         performRestoration(reason)
           .catch((error) => {
             setStatus(
-              elements.controlStatus,
-              `State restoration failed: ` +
+              elements.experimentStatus,
+              `WLED restoration failed: ` +
               `${describeError(error)}`,
               "error"
             );
 
-            elements.failsafeStatus.textContent =
-              "Restoration failed";
-
             log(
-              "WLED state restoration failed.",
+              "WLED restoration failed.",
               {
                 reason,
                 error:
@@ -2470,45 +2234,406 @@
           })
           .finally(() => {
             restorationPromise = null;
+            elements.restoreNow.disabled =
+              true;
 
-            if (!testModeActive) {
-              restoreRequested = false;
-            }
+            updateExperimentAvailability();
           });
 
       return restorationPromise;
     }
 
-    async function stopAddressSequenceAndRestore() {
-      addressSequenceCancelled = true;
+    async function runFrameDifferenceExperiment() {
+      if (experimentRunning) {
+        return;
+      }
 
-      setStatus(
-        elements.pixelStatus,
-        "Stopping sequence and restoring WLED..."
-      );
+      experimentRunning = true;
+
+      updateExperimentAvailability();
+
+      elements.restoreNow.disabled =
+        false;
+
+      elements.experimentResults.hidden =
+        true;
+
+      elements.canvasResults.hidden =
+        true;
+
+      elements.restorationResult.textContent =
+        "Pending";
+
+      let pixelTurnedOn = false;
+
+      const experimentStart =
+        performance.now();
 
       try {
+        const maximumIndex =
+          reportedLedCount !== null
+            ? reportedLedCount - 1
+            : 255;
+
+        const pixelIndex =
+          parseIntegerInput(
+            elements.pixelIndex,
+            0,
+            maximumIndex,
+            "Physical LED index"
+          );
+
+        const threshold =
+          parseIntegerInput(
+            elements.differenceThreshold,
+            1,
+            255,
+            "Difference threshold"
+          );
+
+        const brightness =
+          parseIntegerInput(
+            elements.testBrightness,
+            1,
+            255,
+            "Test brightness"
+          );
+
+        setStatus(
+          elements.experimentStatus,
+          "Saving WLED state..."
+        );
+
+        await saveCurrentWledState();
+
+        setStatus(
+          elements.experimentStatus,
+          "Entering black test mode..."
+        );
+
+        await enterBlackTestMode(
+          brightness
+        );
+
+        await delay(
+          DARK_SETTLING_MS
+        );
+
+        setStatus(
+          elements.experimentStatus,
+          `Capturing ${FRAME_AVERAGE_COUNT} ` +
+          `dark reference frames...`
+        );
+
+        const darkFrame =
+          await averageVideoFrames(
+            FRAME_AVERAGE_COUNT
+          );
+
+        putFrameOnCanvas(
+          darkContext,
+          darkFrame.data
+        );
+
+        setStatus(
+          elements.experimentStatus,
+          `Illuminating LED ${pixelIndex}...`
+        );
+
+        const ledOnResult =
+          await setIndividualPixel(
+            pixelIndex,
+            TEST_COLOR,
+            brightness
+          );
+
+        pixelTurnedOn = true;
+
+        await delay(
+          LED_SETTLING_MS
+        );
+
+        setStatus(
+          elements.experimentStatus,
+          `Capturing ${FRAME_AVERAGE_COUNT} ` +
+          `illuminated frames...`
+        );
+
+        const lightFrame =
+          await averageVideoFrames(
+            FRAME_AVERAGE_COUNT
+          );
+
+        putFrameOnCanvas(
+          lightContext,
+          lightFrame.data
+        );
+
+        const ledOffResult =
+          await setIndividualPixel(
+            pixelIndex,
+            "000000",
+            brightness
+          );
+
+        pixelTurnedOn = false;
+
+        setStatus(
+          elements.experimentStatus,
+          "Calculating image difference..."
+        );
+
+        const analysis =
+          analyzeDifference(
+            darkFrame.data,
+            lightFrame.data,
+            threshold
+          );
+
+        displayDifferenceResult(
+          analysis
+        );
+
+        elements.processingResolution
+          .textContent =
+          `${PROCESSING_WIDTH} x ` +
+          `${PROCESSING_HEIGHT}`;
+
+        elements.framesAveraged
+          .textContent =
+          String(
+            FRAME_AVERAGE_COUNT
+          );
+
+        elements.selectedLedResult
+          .textContent =
+          String(pixelIndex);
+
+        elements.thresholdResult
+          .textContent =
+          String(threshold);
+
+        elements.maximumDifference
+          .textContent =
+          analysis.maximumDifference
+            .toFixed(0);
+
+        elements.meanDifference
+          .textContent =
+          analysis.meanDifference
+            .toFixed(3);
+
+        elements.changedPixelCount
+          .textContent =
+          analysis.changedPixels
+            .toLocaleString();
+
+        elements.changedImagePercent
+          .textContent =
+          `${analysis.changedPercent
+            .toFixed(3)}%`;
+
+        elements.boundingBox
+          .textContent =
+          analysis.boundingBox
+            ? `x=${analysis.boundingBox.x}, ` +
+              `y=${analysis.boundingBox.y}, ` +
+              `width=${analysis.boundingBox.width}, ` +
+              `height=${analysis.boundingBox.height}`
+            : "No pixels exceeded the threshold";
+
+        elements.weightedCentroid
+          .textContent =
+          analysis.centroid
+            ? `x=${analysis.centroid.x
+                .toFixed(2)}, ` +
+              `y=${analysis.centroid.y
+                .toFixed(2)}`
+            : "No centroid calculated";
+
+        elements.darkCaptureTime
+          .textContent =
+          `${darkFrame.duration} ms`;
+
+        elements.lightCaptureTime
+          .textContent =
+          `${lightFrame.duration} ms`;
+
+        elements.processingTime
+          .textContent =
+          `${analysis.duration} ms`;
+
+        elements.experimentResults.hidden =
+          false;
+
+        elements.canvasResults.hidden =
+          false;
+
+        log(
+          "Phase 2A frame-difference analysis completed.",
+          {
+            pixelIndex,
+            threshold,
+            brightness,
+            processingResolution: {
+              width:
+                PROCESSING_WIDTH,
+              height:
+                PROCESSING_HEIGHT
+            },
+            framesAveraged:
+              FRAME_AVERAGE_COUNT,
+            darkCaptureMs:
+              darkFrame.duration,
+            illuminatedCaptureMs:
+              lightFrame.duration,
+            differenceProcessingMs:
+              analysis.duration,
+            maximumDifference:
+              analysis.maximumDifference,
+            meanDifference:
+              analysis.meanDifference,
+            changedPixels:
+              analysis.changedPixels,
+            changedPercent:
+              analysis.changedPercent,
+            boundingBox:
+              analysis.boundingBox,
+            centroid:
+              analysis.centroid,
+            ledOnRequestMs:
+              ledOnResult.duration,
+            ledOffRequestMs:
+              ledOffResult.duration
+          }
+        );
+
+        setStatus(
+          elements.experimentStatus,
+          "Image difference calculated. " +
+          "Restoring WLED..."
+        );
+
+        const restoration =
+          await restoreSavedState(
+            "Phase 2A experiment completed"
+          );
+
+        const totalDuration =
+          Math.round(
+            performance.now() -
+            experimentStart
+          );
+
+        setStatus(
+          elements.experimentStatus,
+          restoration.passed
+            ? "Phase 2A experiment completed and WLED was restored."
+            : "Experiment completed, but restoration verification found differences.",
+          restoration.passed
+            ? "success"
+            : "warning"
+        );
+
+        log(
+          "Phase 2A experiment finished.",
+          {
+            totalDurationMs:
+              totalDuration,
+            restorationVerified:
+              restoration.passed
+          }
+        );
+      } catch (error) {
+        log(
+          "Phase 2A experiment failed.",
+          {
+            error:
+              describeError(error)
+          }
+        );
+
+        if (pixelTurnedOn) {
+          try {
+            const pixelIndex =
+              Number.parseInt(
+                elements.pixelIndex.value,
+                10
+              );
+
+            const brightness =
+              Number.parseInt(
+                elements.testBrightness.value,
+                10
+              ) || 32;
+
+            await setIndividualPixel(
+              pixelIndex,
+              "000000",
+              brightness
+            );
+          } catch (offError) {
+            log(
+              "Could not explicitly turn off the test LED after failure.",
+              {
+                error:
+                  describeError(offError)
+              }
+            );
+          }
+        }
+
+        if (savedWledState) {
+          try {
+            await restoreSavedState(
+              "Recovery after Phase 2A failure"
+            );
+          } catch {
+            /*
+             * Restoration already logged the failure.
+             */
+          }
+        }
+
+        setStatus(
+          elements.experimentStatus,
+          `Experiment failed: ` +
+          `${describeError(error)}`,
+          "error"
+        );
+      } finally {
+        experimentRunning = false;
+
+        elements.restoreNow.disabled =
+          savedWledState === null;
+
+        updateExperimentAvailability();
+      }
+    }
+
+    async function restoreNow() {
+      try {
         await restoreSavedState(
-          "Pixel-address sequence stopped by user"
+          "Manual restore button"
+        );
+
+        setStatus(
+          elements.experimentStatus,
+          "WLED restored manually.",
+          "success"
         );
       } catch {
         /*
-         * restoreSavedState already updates the UI
-         * and diagnostic log.
+         * restoreSavedState already reports failures.
          */
       }
     }
 
     async function copyDiagnosticLog() {
       const text =
-        elements.diagnosticLog
-          .textContent;
+        elements.diagnosticLog.textContent;
 
       if (!text) {
-        log(
-          "There is no diagnostic log to copy."
-        );
-
         return;
       }
 
@@ -2533,8 +2658,8 @@
     function clearDiagnosticLog() {
       logEntries.length = 0;
 
-      elements.diagnosticLog
-        .textContent = "";
+      elements.diagnosticLog.textContent =
+        "";
 
       log("Diagnostic log cleared.");
     }
@@ -2562,7 +2687,7 @@
           : "Unavailable";
 
       log(
-        "SparkleMap Phase 1C.1 feasibility test loaded.",
+        "SparkleMap Phase 2A test loaded.",
         {
           buildId:
             BUILD_ID,
@@ -2577,7 +2702,21 @@
           platform:
             navigator.platform,
           userAgent:
-            navigator.userAgent
+            navigator.userAgent,
+          processingResolution: {
+            width:
+              PROCESSING_WIDTH,
+            height:
+              PROCESSING_HEIGHT
+          },
+          frameAverageCount:
+            FRAME_AVERAGE_COUNT,
+          frameIntervalMs:
+            FRAME_INTERVAL_MS,
+          darkSettlingMs:
+            DARK_SETTLING_MS,
+          ledSettlingMs:
+            LED_SETTLING_MS
         }
       );
     }
@@ -2597,144 +2736,16 @@
       testWledConnection
     );
 
-    elements.saveState.addEventListener(
-      "click",
-      saveCurrentState
-    );
-
-    elements.enterTestMode.addEventListener(
-      "click",
-      async () => {
-        try {
-          await enterWledTestMode();
-        } catch (error) {
-          setStatus(
-            elements.controlStatus,
-            `Could not enter test mode: ` +
-            `${describeError(error)}`,
-            "error"
-          );
-
-          log(
-            "Could not enter WLED test mode.",
-            {
-              error:
-                describeError(error)
-            }
-          );
-        }
-      }
-    );
-
-    elements.restoreState.addEventListener(
-      "click",
-      async () => {
-        try {
-          await restoreSavedState(
-            "Manual restore button"
-          );
-        } catch {
-          /*
-           * restoreSavedState already reports the
-           * failure to the UI and diagnostic log.
-           */
-        }
-      }
-    );
-
-    elements.previousPixel
+    elements.runExperiment
       .addEventListener(
         "click",
-        () => {
-          try {
-            setPixelIndex(
-              getSelectedPixelIndex() - 1
-            );
-
-            resetInactivityTimer(
-              "Previous-pixel control used"
-            );
-          } catch (error) {
-            setStatus(
-              elements.pixelStatus,
-              describeError(error),
-              "error"
-            );
-          }
-        }
+        runFrameDifferenceExperiment
       );
 
-    elements.nextPixel.addEventListener(
+    elements.restoreNow.addEventListener(
       "click",
-      () => {
-        try {
-          setPixelIndex(
-            getSelectedPixelIndex() + 1
-          );
-
-          resetInactivityTimer(
-            "Next-pixel control used"
-          );
-        } catch (error) {
-          setStatus(
-            elements.pixelStatus,
-            describeError(error),
-            "error"
-          );
-        }
-      }
+      restoreNow
     );
-
-    elements.pixelIndex.addEventListener(
-      "input",
-      () => {
-        if (
-          testModeActive &&
-          !restoreRequested
-        ) {
-          resetInactivityTimer(
-            "Pixel-index field changed"
-          );
-        }
-      }
-    );
-
-    elements.flashSelectedPixel
-      .addEventListener(
-        "click",
-        async () => {
-          try {
-            await flashSelectedPixel();
-          } catch (error) {
-            setStatus(
-              elements.pixelStatus,
-              `LED flash failed: ` +
-              `${describeError(error)}`,
-              "error"
-            );
-
-            log(
-              "Selected LED flash failed.",
-              {
-                error:
-                  describeError(error)
-              }
-            );
-          }
-        }
-      );
-
-    elements.runAddressSequence
-      .addEventListener(
-        "click",
-        runAddressBoundarySequence
-      );
-
-    elements.stopAddressSequence
-      .addEventListener(
-        "click",
-        stopAddressSequenceAndRestore
-      );
 
     elements.copyLog.addEventListener(
       "click",
@@ -2751,9 +2762,9 @@
       () => {
         stopCamera();
 
-        if (testModeActive) {
+        if (savedWledState) {
           log(
-            "Page hidden while WLED test mode was active. " +
+            "Page hidden while a saved WLED state remained active. " +
             "Browser shutdown may prevent client-side restoration."
           );
         }
@@ -2761,6 +2772,7 @@
     );
 
     initializeDiagnostics();
+    updateExperimentAvailability();
   </script>
 </body>
 </html>

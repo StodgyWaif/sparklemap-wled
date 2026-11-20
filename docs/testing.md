@@ -76,5 +76,331 @@ The camera:
 
 SparkleMap successfully requested:
 
-```text
 http://<WLED-IP>/json/info
+
+The response correctly reported:
+
+- Device name: WLED
+- WLED version: 17.0.0-dev
+- LED count: 256
+- Architecture: ESP32
+
+The first request was slower than subsequent requests, likely because of connection establishment or local-network permission handling.
+
+Subsequent request times were generally within approximately:
+62 ms to 243 ms
+
+More than 40 consecutive read-only requests completed without failure while the rear camera remained active.
+
+### Phase 1A conclusion
+
+The hosted browser architecture passed its initial feasibility gate.
+
+On the tested Android and Chrome environment, an HTTPS-hosted SparkleMap application can simultaneously:
+
+  1. Operate the smartphone's rear camera
+  2. Communicate directly with a local HTTP WLED controller
+  3. Read WLED JSON API responses
+  4. Maintain camera operation during repeated local-network requests
+
+No camera image data was uploaded to the website.
+
+---
+
+## Phase 1B: WLED control and state restoration
+
+**Test date:** 2026-11-20
+
+### Objective
+
+Determine whether SparkleMap can safely:
+
+- Read and retain the current WLED state
+- Enter a low-brightness test mode
+- Set configured WLED segments to black
+- Flash one individual LED
+- Restore the previously saved WLED state
+- Maintain smartphone camera operation during control requests
+
+### Test environment
+
+- Android 10
+- Chrome 157
+- WLED 17.0.0-dev
+- ESP32
+- 256 configured LEDs
+- 32 x 8 WLED matrix
+- One active WLED segment
+- SparkleMap build 0.0.2-phase1b
+- Normal home Wi-Fi environment
+- Rear camera active at 720 x 1280, 30 fps
+
+### Test procedure
+
+The Phase 1B test performed the following operations:
+
+  1. Read /json/info
+  2. Read and save /json/state
+  3. Enter test mode at global brightness 32
+  4. Set the configured segment to solid black
+  5. Flash LED index 0 of segment 0 in green
+  6. Turn the tested LED black
+  7. Restore the saved WLED state
+  8. Repeat the sequence using the automated safety test
+
+### Results
+
+The saved state included:
+
+- Global power state
+- Global brightness
+- Active preset
+- Active playlist
+- LED map selection
+- Main segment
+- Segment geometry
+- Segment colors
+- Segment brightness
+- Effect
+- Speed
+- Intensity
+- Palette
+- Freeze state
+- Orientation and mirror settings
+
+The manual control sequence completed successfully:
+
+- The WLED state was read and saved
+- Test mode activated at brightness 32
+- All configured LEDs became black
+- Exactly one expected LED flashed green
+- The LED returned to black
+- The saved WLED state was restored
+- The camera remained active
+
+The automated safety sequence also completed successfully:
+
+- Test mode activated
+- LED 0 flashed green
+- LED 0 returned to black
+- Saved state restoration was requested
+- No WLED requests failed
+
+Observed state-changing request times were approximately:
+132 ms to 348 ms
+
+### Safety observations
+
+Individual-pixel commands place the affected WLED segment into a frozen state. Restoring the complete saved state returned the segment to normal operation.
+
+The browser-side 30-second failsafe was sufficient for the initial short control test. Later Phase 1C testing showed that a fixed 30-second total-session timer was not appropriate for longer manual tests and needed to be converted into a renewable inactivity timer.
+
+A browser-side timer cannot restore WLED if:
+
+- The browser process is terminated
+- The phone loses power
+- The phone loses network connectivity
+- The operating system suspends the browser indefinitely
+
+A production implementation should eventually use a WLED-side mapping session timeout or watchdog.
+
+### Phase 1B conclusion
+
+SparkleMap can:
+
+- Capture the current WLED state
+- Enter a controlled low-brightness test mode
+- Address an individual LED
+- Restore the original WLED state
+- Keep the smartphone camera active throughout the process
+
+The existing WLED JSON API is sufficient for initial control testing.
+
+---
+
+## Phase 1C: Physical pixel addressing and safe restoration
+
+**Test date:** 2026-11-20
+
+### Objective
+
+Determine whether SparkleMap can:
+
+- Address arbitrary physical LED indices across the full configured 256-LED installation
+- Address indices beyond the reported horizontal segment length of 32
+- Run a multi-index boundary sequence
+- Keep the camera active during the sequence
+- Renew its inactivity timeout as operations complete
+- Prevent concurrent restoration operations
+- Wait for active pixel operations before restoring WLED
+- Verify that the restored WLED state matches the saved state
+
+### Test environment
+
+- Android 10
+- Chrome 157
+- Linux armv81 browser platform
+- WLED 17.0.0-dev
+- ESP32
+- 256 configured LEDs
+- 32 x 8 WLED matrix
+- One active WLED segment
+- SparkleMap build 0.0.3-phase1c.1
+- Normal home Wi-Fi environment
+- Camera active at 720 x 1280, 30 fps
+- Secure Cloudflare Pages preview deployment
+
+### WLED segment configuration
+
+The saved WLED state reported one segment with:
+```
+{
+  "id": 0,
+  "start": 0,
+  "stop": 32,
+  "startY": 0,
+  "stopY": 8,
+  "len": 32
+}
+```
+The WLED device separately reported 256 configured physical LEDs.
+
+The test was designed to establish whether WLED would accept linear individual-pixel indices across the complete 0 through 255 range even though the segment reported a horizontal length of 32.
+
+### Physical addressing results
+
+Linear segment-relative addressing succeeded across the complete configured 256-LED range.
+| Requested Index | Result |
+| :--- | :---: |
+| 0	| Expected individual pixel illuminated |
+| 1	| Expected individual pixel illuminated |
+| 2	| Expected individual pixel illuminated |
+| 30	| Expected individual pixel illuminated |
+| 31	| Expected individual pixel illuminated |
+| 32	| Expected individual pixel illuminated |
+| 33	| Expected individual pixel illuminated |
+| 63	| Expected individual pixel illuminated |
+| 64	| Expected individual pixel illuminated |
+| 127	| Expected individual pixel illuminated |
+| 128	| Expected individual pixel illuminated |
+| 254	| Expected individual pixel illuminated |
+| 255	| Expected individual pixel illuminated |
+
+Each request illuminated exactly one expected physical LED.
+
+WLED accepted indices beyond the segment's reported horizontal length of 32. This confirms that SparkleMap can sequence the entire 32 x 8 installation using linear indices from 0 through 255.
+
+### Initial Phase 1C issue
+
+The first Phase 1C build used a fixed 30-second timer measured from the time test mode started.
+
+During a manual test, the timer expired while an individual-pixel operation was still running. Restoration began, but the pending pixel operation completed afterward and changed WLED again.
+
+The first restoration verification detected:
+```
+Global brightness:
+  Expected: 135
+  Actual:   32
+
+Segment freeze state:
+  Expected: false
+  Actual:   true
+```
+A second test also allowed manual restoration and automatic restoration to begin at nearly the same time.
+
+This was identified as a SparkleMap restoration race condition rather than a WLED addressing failure.
+
+### Phase 1C.1 corrective changes
+
+Build 0.0.3-phase1c.1 introduced:
+
+- A renewable 30-second inactivity timer
+- A separate five-minute maximum session timer
+- Timer renewal after every completed pixel operation
+- Timer renewal while the user operates the pixel-selection controls
+- Immediate disabling of pixel controls when restoration begins
+- Cancellation of active address sequences before restoration
+- Waiting for an active pixel flash to complete before restoration
+- A single shared restoration promise
+- Prevention of concurrent manual and automatic restoration
+- Prevention of late pixel commands after restoration
+- Post-restoration state verification
+
+### Inactivity timer test
+
+The test session remained active beyond 30 seconds while operations continued.
+
+Test sequence:
+
+  1. Enter test mode
+  2. Wait approximately 20 seconds
+  3. Flash LED 0
+  4. Wait again
+  5. Select and flash LED 255
+  6. Restore manually
+
+Results:
+
+- LED 0 flashed correctly
+- LED 255 flashed correctly
+- Each completed operation renewed the inactivity timer
+- No premature automatic restoration occurred
+- Manual restoration passed verification
+- Restoration found zero material differences
+
+### Automatic inactivity restoration test
+
+A new WLED state was saved and test mode was entered. No controls were used for 30 seconds.
+
+Results:
+
+- The inactivity failsafe activated once
+- Automatic restoration completed
+- Restoration verification passed
+- Zero material differences were found
+- No duplicate restoration occurred
+
+Boundary sequence test
+
+The complete boundary sequence was run:
+```
+0, 1, 2, 30, 31, 32, 33, 63, 64, 127, 128, 254, 255
+```
+Each LED was illuminated green for 700 milliseconds, followed by a 500-millisecond pause.
+
+Results:
+
+- Every requested index illuminated exactly one expected LED
+- The inactivity timer renewed after every completed flash
+- The entire sequence completed without premature restoration
+- No WLED requests failed
+- No pixel operation completed after restoration
+- The camera remained active
+- Manual restoration passed
+- Restoration verification found zero material differences
+
+### Safety and restoration results
+
+- Renewable 30-second inactivity timer passed
+- Five-minute maximum-session timer armed successfully
+- Session remained active beyond 30 seconds while operations continued
+- Inactivity timer reset after each completed pixel operation
+- Automatic inactivity restoration activated once as expected
+- Automatic restoration verification passed with zero differences
+- Complete boundary sequence ran without premature restoration
+- Manual restoration verification passed with zero differences
+- Concurrent restoration operations were prevented
+- Active pixel operations completed before restoration
+- No pixel command completed after restoration
+- Camera remained active throughout testing
+
+### Phase 1C conclusion
+
+SparkleMap can safely control arbitrary physical LED indices through WLED's existing JSON API while the smartphone camera remains active.
+
+The existing WLED individual-pixel API is sufficient for the initial sequential-scanning implementation.
+
+Coordinate-based control or a custom WLED usermod is not required for the first camera-detection prototype.
+
+A WLED-side mapping-session timeout remains desirable for a later production version because browser-side timers cannot protect against browser termination, device shutdown, or complete network loss.
+No WLED requests failed

@@ -8,7 +8,7 @@
     content="width=device-width, initial-scale=1, viewport-fit=cover"
   >
 
-  <title>SparkleMap Phase 1C Test</title>
+  <title>SparkleMap Phase 1C.1 Test</title>
 
   <style>
     :root {
@@ -263,7 +263,7 @@
     <h1>SparkleMap</h1>
 
     <p class="subtitle">
-      Phase 1C physical pixel-addressing and restoration test
+      Phase 1C.1 physical pixel-addressing and safe-restoration test
     </p>
   </header>
 
@@ -383,11 +383,10 @@
     </p>
 
     <p>
-      The connected controller reports 256 physical LEDs, while segment
-      0 reports 32 columns and 8 rows. This test will determine whether
-      WLED accepts a linear segment-relative range from 0 through 255,
-      follows its logical 2D arrangement, or limits linear addressing
-      to one dimension.
+      The inactivity failsafe restores WLED after 30 seconds without a
+      completed test operation. Each successful LED operation resets
+      that timer. A separate five-minute limit prevents a test session
+      from remaining open indefinitely.
     </p>
 
     <div class="row">
@@ -585,12 +584,14 @@
   <script>
     "use strict";
 
-    const BUILD_ID = "0.0.3-phase1c";
+    const BUILD_ID = "0.0.3-phase1c.1";
 
-    const RESTORE_TIMEOUT_MS = 30000;
+    const INACTIVITY_TIMEOUT_MS = 30000;
+    const MAX_SESSION_DURATION_MS = 300000;
+
     const TEST_BRIGHTNESS = 32;
+    const DEFAULT_MAX_PIXEL_INDEX = 255;
 
-    const MAX_PIXEL_INDEX = 255;
     const ADDRESS_FLASH_DURATION_MS = 700;
     const ADDRESS_SEQUENCE_PAUSE_MS = 500;
 
@@ -740,12 +741,19 @@
     let savedWledState = null;
     let savedWledBaseUrl = null;
 
-    let restoreTimer = null;
+    let reportedLedCount = null;
+
+    let testModeActive = false;
+    let restoreRequested = false;
+
+    let inactivityTimer = null;
+    let maximumSessionTimer = null;
+
+    let activePixelOperation = null;
+    let restorationPromise = null;
 
     let addressSequenceRunning = false;
     let addressSequenceCancelled = false;
-
-    let reportedLedCount = null;
 
     const logEntries = [];
 
@@ -774,7 +782,8 @@
           entry +=
             `\n${JSON.stringify(data, null, 2)}`;
         } catch {
-          entry += `\n${String(data)}`;
+          entry +=
+            `\n${String(data)}`;
         }
       }
 
@@ -843,8 +852,7 @@
         )
       ) {
         throw new Error(
-          "Only HTTP and HTTPS WLED addresses " +
-          "are supported."
+          "Only HTTP and HTTPS WLED addresses are supported."
         );
       }
 
@@ -861,6 +869,254 @@
       );
     }
 
+    function requireSavedState() {
+      if (
+        !savedWledState ||
+        !savedWledBaseUrl
+      ) {
+        throw new Error(
+          "No WLED state has been saved. " +
+          "Use Read and save state first."
+        );
+      }
+
+      const currentBaseUrl =
+        getCurrentWledBaseUrl();
+
+      if (
+        currentBaseUrl !==
+        savedWledBaseUrl
+      ) {
+        throw new Error(
+          "The WLED address has changed. " +
+          "Restoration to a different device is refused."
+        );
+      }
+    }
+
+    function requireActiveTestMode() {
+      requireSavedState();
+
+      if (!testModeActive) {
+        throw new Error(
+          "Enter test mode before flashing LEDs."
+        );
+      }
+
+      if (restoreRequested) {
+        throw new Error(
+          "WLED restoration is already in progress."
+        );
+      }
+    }
+
+    function getMaximumPixelIndex() {
+      if (
+        Number.isInteger(reportedLedCount) &&
+        reportedLedCount > 0
+      ) {
+        return reportedLedCount - 1;
+      }
+
+      return DEFAULT_MAX_PIXEL_INDEX;
+    }
+
+    function getSelectedPixelIndex() {
+      const parsed =
+        Number.parseInt(
+          elements.pixelIndex.value,
+          10
+        );
+
+      if (!Number.isInteger(parsed)) {
+        throw new Error(
+          "Enter a whole-number LED index."
+        );
+      }
+
+      const maximum =
+        getMaximumPixelIndex();
+
+      if (
+        parsed < 0 ||
+        parsed > maximum
+      ) {
+        throw new Error(
+          `LED index must be between 0 and ${maximum}.`
+        );
+      }
+
+      return parsed;
+    }
+
+    function setPixelIndex(index) {
+      const maximum =
+        getMaximumPixelIndex();
+
+      const clamped =
+        Math.max(
+          0,
+          Math.min(maximum, index)
+        );
+
+      elements.pixelIndex.value =
+        String(clamped);
+    }
+
+    function setPixelControlsEnabled(enabled) {
+      const usable =
+        enabled &&
+        testModeActive &&
+        !restoreRequested &&
+        !addressSequenceRunning;
+
+      elements.pixelIndex.disabled =
+        !usable;
+
+      elements.previousPixel.disabled =
+        !usable;
+
+      elements.flashSelectedPixel.disabled =
+        !usable;
+
+      elements.nextPixel.disabled =
+        !usable;
+
+      elements.runAddressSequence.disabled =
+        !usable;
+
+      if (!addressSequenceRunning) {
+        elements.stopAddressSequence.disabled =
+          true;
+      }
+    }
+
+    function updateFailsafeDisplay() {
+      if (!testModeActive) {
+        elements.failsafeStatus.textContent =
+          "Not armed";
+
+        return;
+      }
+
+      if (restoreRequested) {
+        elements.failsafeStatus.textContent =
+          "Restoration in progress";
+
+        return;
+      }
+
+      elements.failsafeStatus.textContent =
+        "30-second inactivity timeout; " +
+        "five-minute maximum session";
+    }
+
+    function clearSessionTimers() {
+      if (inactivityTimer !== null) {
+        window.clearTimeout(inactivityTimer);
+        inactivityTimer = null;
+      }
+
+      if (maximumSessionTimer !== null) {
+        window.clearTimeout(maximumSessionTimer);
+        maximumSessionTimer = null;
+      }
+
+      updateFailsafeDisplay();
+    }
+
+    function resetInactivityTimer(
+      reason = "Activity completed"
+    ) {
+      if (
+        !testModeActive ||
+        restoreRequested
+      ) {
+        return;
+      }
+
+      if (inactivityTimer !== null) {
+        window.clearTimeout(inactivityTimer);
+      }
+
+      inactivityTimer =
+        window.setTimeout(
+          () => {
+            inactivityTimer = null;
+
+            log(
+              "WLED inactivity failsafe activated.",
+              {
+                timeoutMs:
+                  INACTIVITY_TIMEOUT_MS
+              }
+            );
+
+            void restoreSavedState(
+              "Automatic inactivity failsafe"
+            );
+          },
+          INACTIVITY_TIMEOUT_MS
+        );
+
+      updateFailsafeDisplay();
+
+      log(
+        "WLED inactivity timer reset.",
+        {
+          reason,
+          timeoutMs:
+            INACTIVITY_TIMEOUT_MS
+        }
+      );
+    }
+
+    function startMaximumSessionTimer() {
+      if (maximumSessionTimer !== null) {
+        window.clearTimeout(
+          maximumSessionTimer
+        );
+      }
+
+      maximumSessionTimer =
+        window.setTimeout(
+          () => {
+            maximumSessionTimer = null;
+
+            log(
+              "WLED maximum-session failsafe activated.",
+              {
+                timeoutMs:
+                  MAX_SESSION_DURATION_MS
+              }
+            );
+
+            void restoreSavedState(
+              "Automatic five-minute session limit"
+            );
+          },
+          MAX_SESSION_DURATION_MS
+        );
+    }
+
+    function armSessionFailsafes() {
+      clearSessionTimers();
+      startMaximumSessionTimer();
+      resetInactivityTimer(
+        "Test mode entered"
+      );
+
+      log(
+        "WLED restoration failsafes armed.",
+        {
+          inactivityTimeoutMs:
+            INACTIVITY_TIMEOUT_MS,
+          maximumSessionDurationMs:
+            MAX_SESSION_DURATION_MS
+        }
+      );
+    }
+
     async function startCamera() {
       if (
         !navigator.mediaDevices ||
@@ -869,14 +1125,12 @@
       ) {
         setStatus(
           elements.cameraStatus,
-          "This browser does not expose " +
-          "the camera API.",
+          "This browser does not expose the camera API.",
           "error"
         );
 
         log(
-          "Camera test failed: " +
-          "getUserMedia is unavailable."
+          "Camera test failed: getUserMedia is unavailable."
         );
 
         return;
@@ -896,13 +1150,16 @@
           await navigator.mediaDevices
             .getUserMedia({
               audio: false,
+
               video: {
                 facingMode: {
                   ideal: "environment"
                 },
+
                 width: {
                   ideal: 1280
                 },
+
                 height: {
                   ideal: 720
                 }
@@ -921,9 +1178,10 @@
         const [track] =
           cameraStream.getVideoTracks();
 
-        const settings = track
-          ? track.getSettings()
-          : {};
+        const settings =
+          track
+            ? track.getSettings()
+            : {};
 
         const capabilities =
           track &&
@@ -962,8 +1220,7 @@
 
         setStatus(
           elements.cameraStatus,
-          `Camera failed: ` +
-          `${describeError(error)}`,
+          `Camera failed: ${describeError(error)}`,
           "error"
         );
 
@@ -1042,7 +1299,8 @@
             credentials: "omit",
 
             headers: {
-              "Accept": "application/json",
+              "Accept":
+                "application/json",
 
               ...(options.body
                 ? {
@@ -1058,7 +1316,8 @@
                 )
               : undefined,
 
-            signal: controller.signal
+            signal:
+              controller.signal
           });
 
         const duration =
@@ -1100,8 +1359,7 @@
           "AbortError"
         ) {
           throw new Error(
-            "The WLED request timed out " +
-            "after 10 seconds."
+            "The WLED request timed out after 10 seconds."
           );
         }
 
@@ -1166,8 +1424,7 @@
           typeof info !== "object"
         ) {
           throw new Error(
-            "WLED did not return a valid " +
-            "information object."
+            "WLED did not return a valid information object."
           );
         }
 
@@ -1211,8 +1468,7 @@
 
         setStatus(
           elements.wledStatus,
-          "Read-only WLED connection " +
-          "succeeded.",
+          "Read-only WLED connection succeeded.",
           "success"
         );
 
@@ -1221,8 +1477,10 @@
           {
             durationMs:
               result.duration,
-            name: info.name,
-            version: info.ver,
+            name:
+              info.name,
+            version:
+              info.ver,
             ledCount:
               info.leds?.count,
             architecture:
@@ -1242,14 +1500,7 @@
           {
             requestUrl,
             error:
-              describeError(error),
-            possibleCauses: [
-              "Local Network Access permission denied",
-              "WLED does not permit cross-origin requests",
-              "Incorrect WLED address",
-              "WLED is unreachable from this network",
-              "Firewall or Wi-Fi client isolation"
-            ]
+              describeError(error)
           }
         );
       } finally {
@@ -1258,194 +1509,20 @@
       }
     }
 
-    function requireSavedState() {
-      if (
-        !savedWledState ||
-        !savedWledBaseUrl
-      ) {
-        throw new Error(
-          "No WLED state has been saved. " +
-          "Use Read and save state first."
-        );
-      }
-
-      const currentBaseUrl =
-        getCurrentWledBaseUrl();
-
-      if (
-        currentBaseUrl !==
-        savedWledBaseUrl
-      ) {
-        throw new Error(
-          "The WLED address has changed. " +
-          "Restoration to a different " +
-          "device is refused."
-        );
-      }
-    }
-
-    function getMaximumPixelIndex() {
-      if (
-        Number.isInteger(
-          reportedLedCount
-        ) &&
-        reportedLedCount > 0
-      ) {
-        return reportedLedCount - 1;
-      }
-
-      return MAX_PIXEL_INDEX;
-    }
-
-    function getSelectedPixelIndex() {
-      const parsed =
-        Number.parseInt(
-          elements.pixelIndex.value,
-          10
-        );
-
-      if (!Number.isInteger(parsed)) {
-        throw new Error(
-          "Enter a whole-number LED index."
-        );
-      }
-
-      const maximum =
-        getMaximumPixelIndex();
-
-      if (
-        parsed < 0 ||
-        parsed > maximum
-      ) {
-        throw new Error(
-          `LED index must be between 0 ` +
-          `and ${maximum}.`
-        );
-      }
-
-      return parsed;
-    }
-
-    function setPixelIndex(index) {
-      const maximum =
-        getMaximumPixelIndex();
-
-      const clamped =
-        Math.max(
-          0,
-          Math.min(
-            maximum,
-            index
-          )
-        );
-
-      elements.pixelIndex.value =
-        String(clamped);
-    }
-
-    function setPixelControlsEnabled(
-      enabled
-    ) {
-      elements.pixelIndex.disabled =
-        !enabled;
-
-      elements.previousPixel.disabled =
-        !enabled;
-
-      elements.flashSelectedPixel
-        .disabled =
-        !enabled;
-
-      elements.nextPixel.disabled =
-        !enabled;
-
-      elements.runAddressSequence
-        .disabled =
-        !enabled;
-
-      if (!enabled) {
-        elements.stopAddressSequence
-          .disabled = true;
-      }
-    }
-
-    function armRestoreFailsafe() {
-      disarmRestoreFailsafe();
-
-      restoreTimer =
-        window.setTimeout(
-          async () => {
-            restoreTimer = null;
-
-            log(
-              "WLED restoration " +
-              "failsafe activated."
-            );
-
-            /*
-             * Stop any address sequence before
-             * restoring the original WLED state.
-             */
-            addressSequenceCancelled =
-              true;
-
-            try {
-              await restoreSavedState(
-                "Automatic 30-second " +
-                "failsafe"
-              );
-            } catch (error) {
-              setStatus(
-                elements.controlStatus,
-                `Automatic restoration ` +
-                `failed: ` +
-                `${describeError(error)}`,
-                "error"
-              );
-
-              elements.failsafeStatus
-                .textContent =
-                "Automatic restoration failed";
-
-              log(
-                "Automatic restoration failed.",
-                {
-                  error:
-                    describeError(error)
-                }
-              );
-            }
-          },
-          RESTORE_TIMEOUT_MS
-        );
-
-      elements.failsafeStatus.textContent =
-        "Armed for automatic restoration " +
-        "in 30 seconds";
-
-      log(
-        "WLED restoration failsafe armed.",
-        {
-          timeoutMs:
-            RESTORE_TIMEOUT_MS
-        }
-      );
-    }
-
-    function disarmRestoreFailsafe() {
-      if (restoreTimer !== null) {
-        window.clearTimeout(
-          restoreTimer
-        );
-
-        restoreTimer = null;
-      }
-
-      elements.failsafeStatus.textContent =
-        "Not armed";
-    }
-
     async function saveCurrentState() {
+      if (
+        testModeActive ||
+        restoreRequested
+      ) {
+        setStatus(
+          elements.controlStatus,
+          "Restore the current test session before saving another state.",
+          "warning"
+        );
+
+        return;
+      }
+
       elements.saveState.disabled =
         true;
 
@@ -1468,8 +1545,7 @@
           typeof result.data !== "object"
         ) {
           throw new Error(
-            "WLED did not return a valid " +
-            "state object."
+            "WLED did not return a valid state object."
           );
         }
 
@@ -1537,15 +1613,13 @@
 
         setStatus(
           elements.controlStatus,
-          "WLED state saved. " +
-          "Ready to enter test mode.",
+          "WLED state saved. Ready to enter test mode.",
           "success"
         );
 
         setStatus(
           elements.pixelStatus,
-          "Enter test mode before " +
-          "flashing individual LEDs."
+          "Enter test mode before flashing individual LEDs."
         );
 
         log(
@@ -1593,6 +1667,18 @@
     async function enterWledTestMode() {
       requireSavedState();
 
+      if (testModeActive) {
+        throw new Error(
+          "Test mode is already active."
+        );
+      }
+
+      if (restoreRequested) {
+        throw new Error(
+          "Restoration is in progress."
+        );
+      }
+
       const segments =
         Array.isArray(
           savedWledState.seg
@@ -1602,8 +1688,7 @@
 
       if (segments.length === 0) {
         throw new Error(
-          "The saved WLED state " +
-          "contains no segments."
+          "The saved WLED state contains no segments."
         );
       }
 
@@ -1634,72 +1719,67 @@
 
       setStatus(
         elements.controlStatus,
-        "Entering low-brightness " +
-        "test mode..."
+        "Entering low-brightness test mode..."
       );
 
-      /*
-       * Arm the failsafe before issuing the
-       * first state-changing command.
-       */
-      armRestoreFailsafe();
-
-      try {
-        const result =
-          await requestWledJson(
-            "/json/state",
-            {
-              method: "POST",
-
-              body: {
-                on: true,
-                bri: TEST_BRIGHTNESS,
-                transition: 0,
-                pl: -1,
-                seg: blackSegments,
-                v: true
-              }
-            }
-          );
-
-        setPixelControlsEnabled(true);
-
-        setStatus(
-          elements.controlStatus,
-          "Test mode active. All configured " +
-          "segments should be black.",
-          "success"
-        );
-
-        setStatus(
-          elements.pixelStatus,
-          "Test mode active. Select an " +
-          "LED index to flash.",
-          "success"
-        );
-
-        log(
-          "WLED entered test mode.",
+      const result =
+        await requestWledJson(
+          "/json/state",
           {
-            durationMs:
-              result.duration,
-            brightness:
-              TEST_BRIGHTNESS,
-            segmentIds:
-              blackSegments.map(
-                (segment) =>
-                  segment.id
-              )
+            method: "POST",
+
+            body: {
+              on: true,
+              bri: TEST_BRIGHTNESS,
+              transition: 0,
+              pl: -1,
+              seg: blackSegments,
+              v: true
+            }
           }
         );
-      } catch (error) {
-        /*
-         * Leave the failsafe armed because WLED
-         * may have applied part or all of the
-         * command before the error was observed.
-         */
-        throw error;
-      }
+
+      testModeActive = true;
+      restoreRequested = false;
+
+      elements.saveState.disabled =
+        true;
+
+      elements.enterTestMode.disabled =
+        true;
+
+      elements.restoreState.disabled =
+        false;
+
+      setPixelControlsEnabled(true);
+      armSessionFailsafes();
+
+      setStatus(
+        elements.controlStatus,
+        "Test mode active. All configured segments should be black.",
+        "success"
+      );
+
+      setStatus(
+        elements.pixelStatus,
+        "Test mode active. Select an LED index to flash.",
+        "success"
+      );
+
+      log(
+        "WLED entered test mode.",
+        {
+          durationMs:
+            result.duration,
+          brightness:
+            TEST_BRIGHTNESS,
+          segmentIds:
+            blackSegments.map(
+              (segment) =>
+                segment.id
+            )
+        }
+      );
     }
 
     async function setIndividualPixel(
@@ -1734,12 +1814,11 @@
       );
     }
 
-    async function flashPixelIndex(
+    async function performPixelFlash(
       pixelIndex,
-      durationMs =
-        ADDRESS_FLASH_DURATION_MS
+      durationMs
     ) {
-      requireSavedState();
+      requireActiveTestMode();
 
       const maximum =
         getMaximumPixelIndex();
@@ -1750,8 +1829,7 @@
         pixelIndex > maximum
       ) {
         throw new Error(
-          `LED index must be between 0 ` +
-          `and ${maximum}.`
+          `LED index must be between 0 and ${maximum}.`
         );
       }
 
@@ -1769,18 +1847,16 @@
 
       await delay(durationMs);
 
+      /*
+       * Complete the matching off command even if
+       * restoration was requested during the delay.
+       * Restoration waits for this operation to finish.
+       */
       const offResult =
         await setIndividualPixel(
           pixelIndex,
           "000000"
         );
-
-      setStatus(
-        elements.pixelStatus,
-        `LED index ${pixelIndex} ` +
-        `flash completed.`,
-        "success"
-      );
 
       log(
         "Individual LED flash completed.",
@@ -1799,6 +1875,50 @@
             offResult.duration
         }
       );
+
+      return {
+        onResult,
+        offResult
+      };
+    }
+
+    async function flashPixelIndex(
+      pixelIndex,
+      durationMs =
+        ADDRESS_FLASH_DURATION_MS
+    ) {
+      if (activePixelOperation) {
+        throw new Error(
+          "Another pixel operation is still running."
+        );
+      }
+
+      activePixelOperation =
+        performPixelFlash(
+          pixelIndex,
+          durationMs
+        );
+
+      try {
+        const result =
+          await activePixelOperation;
+
+        if (!restoreRequested) {
+          setStatus(
+            elements.pixelStatus,
+            `LED index ${pixelIndex} flash completed.`,
+            "success"
+          );
+
+          resetInactivityTimer(
+            `LED index ${pixelIndex} flash completed`
+          );
+        }
+
+        return result;
+      } finally {
+        activePixelOperation = null;
+      }
     }
 
     async function flashSelectedPixel() {
@@ -1811,23 +1931,29 @@
     }
 
     async function runAddressBoundarySequence() {
-      if (addressSequenceRunning) {
+      if (
+        addressSequenceRunning ||
+        restoreRequested
+      ) {
         return;
       }
 
-      requireSavedState();
+      requireActiveTestMode();
 
       addressSequenceRunning = true;
       addressSequenceCancelled = false;
 
       setPixelControlsEnabled(false);
 
-      elements.stopAddressSequence
-        .disabled = false;
+      elements.stopAddressSequence.disabled =
+        false;
+
+      resetInactivityTimer(
+        "Boundary sequence started"
+      );
 
       log(
-        "Starting physical-index " +
-        "boundary sequence.",
+        "Starting physical-index boundary sequence.",
         {
           indices:
             ADDRESS_TEST_SEQUENCE,
@@ -1846,12 +1972,10 @@
           position += 1
         ) {
           if (
-            addressSequenceCancelled
+            addressSequenceCancelled ||
+            restoreRequested
           ) {
-            throw new Error(
-              "Address sequence cancelled " +
-              "by user."
-            );
+            break;
           }
 
           const index =
@@ -1864,8 +1988,7 @@
 
           if (index > maximum) {
             log(
-              "Boundary-sequence index " +
-              "skipped because it exceeds " +
+              "Boundary-sequence index skipped because it exceeds " +
               "the reported LED count.",
               {
                 index,
@@ -1892,12 +2015,10 @@
           );
 
           if (
-            addressSequenceCancelled
+            addressSequenceCancelled ||
+            restoreRequested
           ) {
-            throw new Error(
-              "Address sequence cancelled " +
-              "by user."
-            );
+            break;
           }
 
           await delay(
@@ -1905,51 +2026,54 @@
           );
         }
 
-        setStatus(
-          elements.pixelStatus,
-          "Boundary sequence completed. " +
-          "Review which physical LEDs " +
-          "flashed, then restore the " +
-          "saved state.",
-          "success"
-        );
+        if (
+          !addressSequenceCancelled &&
+          !restoreRequested
+        ) {
+          setStatus(
+            elements.pixelStatus,
+            "Boundary sequence completed. " +
+            "Review the physical LEDs, then restore the saved state.",
+            "success"
+          );
 
-        log(
-          "Physical-index boundary " +
-          "sequence completed."
-        );
+          resetInactivityTimer(
+            "Boundary sequence completed"
+          );
+
+          log(
+            "Physical-index boundary sequence completed."
+          );
+        }
       } catch (error) {
-        const wasCancelled =
-          String(error.message)
-            .toLowerCase()
-            .includes("cancelled");
-
         setStatus(
           elements.pixelStatus,
-          describeError(error),
-          wasCancelled
-            ? "warning"
-            : "error"
+          `Boundary sequence failed: ` +
+          `${describeError(error)}`,
+          "error"
         );
 
         log(
-          "Physical-index boundary " +
-          "sequence stopped.",
+          "Physical-index boundary sequence failed.",
           {
             error:
               describeError(error)
           }
         );
+
+        void restoreSavedState(
+          "Recovery after boundary-sequence failure"
+        );
       } finally {
         addressSequenceRunning =
           false;
 
-        elements.stopAddressSequence
-          .disabled = true;
+        elements.stopAddressSequence.disabled =
+          true;
 
         if (
-          savedWledState &&
-          restoreTimer !== null
+          testModeActive &&
+          !restoreRequested
         ) {
           setPixelControlsEnabled(true);
         }
@@ -1968,12 +2092,8 @@
         actualValue
       ) {
         if (
-          JSON.stringify(
-            expectedValue
-          ) !==
-          JSON.stringify(
-            actualValue
-          )
+          JSON.stringify(expectedValue) !==
+          JSON.stringify(actualValue)
         ) {
           differences.push({
             field: label,
@@ -2088,7 +2208,7 @@
     }
 
     async function verifyRestoredState() {
-      await delay(300);
+      await delay(350);
 
       const result =
         await requestWledJson(
@@ -2100,8 +2220,7 @@
         typeof result.data !== "object"
       ) {
         throw new Error(
-          "WLED did not return a valid " +
-          "state while verifying restoration."
+          "WLED did not return a valid state while verifying restoration."
         );
       }
 
@@ -2135,12 +2254,10 @@
       elements.restorationVerification
         .textContent =
         `Review required: ` +
-        `${differences.length} ` +
-        `difference(s)`;
+        `${differences.length} difference(s)`;
 
       log(
-        "Restoration verification " +
-        "found differences.",
+        "Restoration verification found differences.",
         {
           durationMs:
             result.duration,
@@ -2154,16 +2271,52 @@
       };
     }
 
-    async function restoreSavedState(
-      reason = "Manual restoration"
-    ) {
+    async function performRestoration(reason) {
       requireSavedState();
 
-      /*
-       * Cancel any active sequence before
-       * beginning restoration.
-       */
+      restoreRequested = true;
       addressSequenceCancelled = true;
+
+      clearSessionTimers();
+
+      setPixelControlsEnabled(false);
+
+      elements.stopAddressSequence.disabled =
+        true;
+
+      elements.saveState.disabled =
+        true;
+
+      elements.enterTestMode.disabled =
+        true;
+
+      elements.restoreState.disabled =
+        true;
+
+      updateFailsafeDisplay();
+
+      setStatus(
+        elements.controlStatus,
+        "Waiting for active LED operations to finish..."
+      );
+
+      /*
+       * If a pixel flash is active, wait for both its on
+       * and matching off request before restoring WLED.
+       */
+      if (activePixelOperation) {
+        try {
+          await activePixelOperation;
+        } catch (error) {
+          log(
+            "Active pixel operation failed before restoration.",
+            {
+              error:
+                describeError(error)
+            }
+          );
+        }
+      }
 
       setStatus(
         elements.controlStatus,
@@ -2203,10 +2356,13 @@
             body: {
               ps:
                 savedWledState.ps,
+
               on:
                 savedWledState.on,
+
               bri:
                 savedWledState.bri,
+
               transition: 0,
               v: true
             }
@@ -2219,21 +2375,27 @@
       const verification =
         await verifyRestoredState();
 
-      disarmRestoreFailsafe();
+      testModeActive = false;
 
       setPixelControlsEnabled(false);
 
-      elements.stopAddressSequence
-        .disabled = true;
+      elements.saveState.disabled =
+        false;
+
+      elements.enterTestMode.disabled =
+        false;
+
+      elements.restoreState.disabled =
+        false;
+
+      elements.failsafeStatus.textContent =
+        "Not armed";
 
       setStatus(
         elements.controlStatus,
         verification.passed
-          ? "Saved WLED state restored " +
-            "and verified."
-          : "Saved state was restored, " +
-            "but verification found " +
-            "differences.",
+          ? "Saved WLED state restored and verified."
+          : "Saved state was restored, but verification found differences.",
         verification.passed
           ? "success"
           : "warning"
@@ -2241,8 +2403,7 @@
 
       setStatus(
         elements.pixelStatus,
-        "Pixel-addressing test is " +
-        "no longer active."
+        "Pixel-addressing test is no longer active."
       );
 
       log(
@@ -2263,36 +2424,78 @@
       return verification;
     }
 
+    function restoreSavedState(
+      reason = "Manual restoration"
+    ) {
+      /*
+       * All callers receive the same promise while a restore
+       * is active. This prevents manual and automatic restores
+       * from running concurrently.
+       */
+      if (restorationPromise) {
+        log(
+          "Restoration request joined the operation already in progress.",
+          {
+            additionalReason:
+              reason
+          }
+        );
+
+        return restorationPromise;
+      }
+
+      restorationPromise =
+        performRestoration(reason)
+          .catch((error) => {
+            setStatus(
+              elements.controlStatus,
+              `State restoration failed: ` +
+              `${describeError(error)}`,
+              "error"
+            );
+
+            elements.failsafeStatus.textContent =
+              "Restoration failed";
+
+            log(
+              "WLED state restoration failed.",
+              {
+                reason,
+                error:
+                  describeError(error)
+              }
+            );
+
+            throw error;
+          })
+          .finally(() => {
+            restorationPromise = null;
+
+            if (!testModeActive) {
+              restoreRequested = false;
+            }
+          });
+
+      return restorationPromise;
+    }
+
     async function stopAddressSequenceAndRestore() {
       addressSequenceCancelled = true;
 
       setStatus(
         elements.pixelStatus,
-        "Stopping sequence and " +
-        "restoring WLED..."
+        "Stopping sequence and restoring WLED..."
       );
 
       try {
         await restoreSavedState(
-          "Pixel-address sequence stopped " +
-          "by user"
+          "Pixel-address sequence stopped by user"
         );
-      } catch (error) {
-        setStatus(
-          elements.pixelStatus,
-          `Stop and restore failed: ` +
-          `${describeError(error)}`,
-          "error"
-        );
-
-        log(
-          "Pixel-address stop and " +
-          "restore failed.",
-          {
-            error:
-              describeError(error)
-          }
-        );
+      } catch {
+        /*
+         * restoreSavedState already updates the UI
+         * and diagnostic log.
+         */
       }
     }
 
@@ -2303,8 +2506,7 @@
 
       if (!text) {
         log(
-          "There is no diagnostic log " +
-          "to copy."
+          "There is no diagnostic log to copy."
         );
 
         return;
@@ -2315,8 +2517,7 @@
           .writeText(text);
 
         log(
-          "Diagnostic log copied " +
-          "to clipboard."
+          "Diagnostic log copied to clipboard."
         );
       } catch (error) {
         log(
@@ -2361,10 +2562,10 @@
           : "Unavailable";
 
       log(
-        "SparkleMap Phase 1C " +
-        "feasibility test loaded.",
+        "SparkleMap Phase 1C.1 feasibility test loaded.",
         {
-          buildId: BUILD_ID,
+          buildId:
+            BUILD_ID,
           pageOrigin:
             window.location.origin,
           secureContext:
@@ -2415,8 +2616,7 @@
           );
 
           log(
-            "Could not enter WLED " +
-            "test mode.",
+            "Could not enter WLED test mode.",
             {
               error:
                 describeError(error)
@@ -2433,22 +2633,11 @@
           await restoreSavedState(
             "Manual restore button"
           );
-        } catch (error) {
-          setStatus(
-            elements.controlStatus,
-            `State restoration failed: ` +
-            `${describeError(error)}`,
-            "error"
-          );
-
-          log(
-            "Manual state restoration " +
-            "failed.",
-            {
-              error:
-                describeError(error)
-            }
-          );
+        } catch {
+          /*
+           * restoreSavedState already reports the
+           * failure to the UI and diagnostic log.
+           */
         }
       }
     );
@@ -2460,6 +2649,10 @@
           try {
             setPixelIndex(
               getSelectedPixelIndex() - 1
+            );
+
+            resetInactivityTimer(
+              "Previous-pixel control used"
             );
           } catch (error) {
             setStatus(
@@ -2478,11 +2671,29 @@
           setPixelIndex(
             getSelectedPixelIndex() + 1
           );
+
+          resetInactivityTimer(
+            "Next-pixel control used"
+          );
         } catch (error) {
           setStatus(
             elements.pixelStatus,
             describeError(error),
             "error"
+          );
+        }
+      }
+    );
+
+    elements.pixelIndex.addEventListener(
+      "input",
+      () => {
+        if (
+          testModeActive &&
+          !restoreRequested
+        ) {
+          resetInactivityTimer(
+            "Pixel-index field changed"
           );
         }
       }
@@ -2540,23 +2751,10 @@
       () => {
         stopCamera();
 
-        /*
-         * Browsers do not guarantee that an
-         * asynchronous restore request will
-         * complete while the page is closing.
-         *
-         * The JavaScript failsafe also cannot
-         * run after the browser process has
-         * been terminated. A later WLED-side
-         * session timeout will be required.
-         */
-        if (
-          savedWledState &&
-          restoreTimer !== null
-        ) {
+        if (testModeActive) {
           log(
-            "Page hidden while the WLED " +
-            "restoration failsafe was armed."
+            "Page hidden while WLED test mode was active. " +
+            "Browser shutdown may prevent client-side restoration."
           );
         }
       }

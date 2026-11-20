@@ -2,18 +2,23 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
+
   <meta
     name="viewport"
     content="width=device-width, initial-scale=1, viewport-fit=cover"
   >
 
-  <title>SparkleMap Feasibility Test</title>
+  <title>SparkleMap Phase 1B Test</title>
 
   <style>
     :root {
       color-scheme: light dark;
       font-family:
-        system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        system-ui,
+        -apple-system,
+        BlinkMacSystemFont,
+        "Segoe UI",
+        sans-serif;
       line-height: 1.5;
     }
 
@@ -48,6 +53,7 @@
       flex-wrap: wrap;
       gap: 0.75rem;
       align-items: end;
+      margin-top: 0.75rem;
     }
 
     .field {
@@ -146,7 +152,7 @@
 
     pre {
       min-height: 180px;
-      max-height: 360px;
+      max-height: 480px;
       overflow: auto;
       padding: 0.8rem;
       border-radius: 8px;
@@ -156,10 +162,34 @@
       overflow-wrap: anywhere;
     }
 
+    code {
+      overflow-wrap: anywhere;
+    }
+
     .note {
       padding: 0.75rem;
       border-left: 4px solid #d97706;
       background: #fff7ed;
+    }
+
+    .danger-note {
+      padding: 0.75rem;
+      border-left: 4px solid #b42318;
+      background: #fff1f0;
+    }
+
+    @media (max-width: 560px) {
+      dl {
+        grid-template-columns: 1fr;
+      }
+
+      dt {
+        margin-top: 0.4rem;
+      }
+
+      button {
+        flex: 1 1 100%;
+      }
     }
 
     @media (prefers-color-scheme: dark) {
@@ -198,6 +228,10 @@
       .note {
         background: #3b2a13;
       }
+
+      .danger-note {
+        background: #41201f;
+      }
     }
   </style>
 </head>
@@ -205,8 +239,9 @@
 <body>
   <header>
     <h1>SparkleMap</h1>
+
     <p class="subtitle">
-      Phase 1 camera and WLED connectivity feasibility test
+      Phase 1B camera, WLED control, and state-restoration test
     </p>
   </header>
 
@@ -214,12 +249,14 @@
     <h2 id="camera-heading">1. Camera test</h2>
 
     <p>
-      This test requests the rear camera. Camera images remain in this browser
-      and are not uploaded.
+      This test requests the rear camera. Camera images remain in this
+      browser and are not uploaded.
     </p>
 
     <div class="row">
-      <button id="start-camera" type="button">Start rear camera</button>
+      <button id="start-camera" type="button">
+        Start rear camera
+      </button>
 
       <button
         id="stop-camera"
@@ -252,13 +289,15 @@
     <h2 id="wled-heading">2. Read-only WLED test</h2>
 
     <div class="note">
-      This test only requests <code>/json/info</code>. It does not change the
+      This test requests <code>/json/info</code>. It does not change the
       WLED state or illuminate any LEDs.
     </div>
 
     <div class="row">
       <div class="field">
-        <label for="wled-address">WLED IP address or hostname</label>
+        <label for="wled-address">
+          WLED IP address or hostname
+        </label>
 
         <input
           id="wled-address"
@@ -268,11 +307,13 @@
           autocomplete="off"
           autocapitalize="none"
           spellcheck="false"
-          placeholder="Example: 10.1.20.50 or wled-device.local"
+          placeholder="Example: 192.168.1.50 or wled-device.local"
         >
       </div>
 
-      <button id="test-wled" type="button">Test connection</button>
+      <button id="test-wled" type="button">
+        Test connection
+      </button>
     </div>
 
     <p
@@ -301,8 +342,116 @@
     </dl>
   </section>
 
+  <section class="card" aria-labelledby="control-heading">
+    <h2 id="control-heading">
+      3. WLED control and restoration test
+    </h2>
+
+    <div class="danger-note">
+      <strong>Before testing:</strong>
+      Configure WLED with a static color at modest brightness. Run the
+      four manual steps individually before using the complete automated
+      test.
+    </div>
+
+    <p>
+      Test mode temporarily stops the current output, sets all reported
+      segments to solid black, flashes LED 0 of segment 0 in green at
+      brightness 32, and then restores the saved WLED state.
+    </p>
+
+    <p>
+      LED numbering is relative to the selected segment. Therefore,
+      LED 0 of segment 0 is the first LED assigned to segment 0 and may
+      not be global physical LED 0 if that segment begins elsewhere.
+    </p>
+
+    <div class="row">
+      <button id="save-state" type="button">
+        1. Read and save state
+      </button>
+
+      <button
+        id="enter-test-mode"
+        type="button"
+        disabled
+      >
+        2. Enter test mode
+      </button>
+
+      <button
+        id="flash-pixel"
+        type="button"
+        disabled
+      >
+        3. Flash LED 0
+      </button>
+
+      <button
+        id="restore-state"
+        class="secondary"
+        type="button"
+        disabled
+      >
+        4. Restore saved state
+      </button>
+    </div>
+
+    <div class="row">
+      <button
+        id="run-control-test"
+        type="button"
+        disabled
+      >
+        Run complete safety test
+      </button>
+
+      <button
+        id="cancel-control-test"
+        class="danger"
+        type="button"
+        disabled
+      >
+        Cancel and restore
+      </button>
+    </div>
+
+    <p
+      id="control-status"
+      class="status"
+      aria-live="polite"
+    >
+      No WLED state has been saved.
+    </p>
+
+    <dl id="saved-state-details" hidden>
+      <dt>Saved device address</dt>
+      <dd id="saved-device-address"></dd>
+
+      <dt>Power</dt>
+      <dd id="saved-power"></dd>
+
+      <dt>Brightness</dt>
+      <dd id="saved-brightness"></dd>
+
+      <dt>Preset</dt>
+      <dd id="saved-preset"></dd>
+
+      <dt>Playlist</dt>
+      <dd id="saved-playlist"></dd>
+
+      <dt>Segments</dt>
+      <dd id="saved-segments"></dd>
+
+      <dt>Failsafe</dt>
+      <dd id="failsafe-status">
+        Not armed
+      </dd>
+    </dl>
+  </section>
+
   <section class="card" aria-labelledby="diagnostics-heading">
-    <h2 id="diagnostics-heading">3. Diagnostics</h2>
+    <h2 id="diagnostics-heading">4. Diagnostics</h2>
 
     <dl>
       <dt>SparkleMap build</dt>
@@ -322,11 +471,19 @@
     </dl>
 
     <div class="row">
-      <button id="copy-log" class="secondary" type="button">
+      <button
+        id="copy-log"
+        class="secondary"
+        type="button"
+      >
         Copy diagnostic log
       </button>
 
-      <button id="clear-log" class="danger" type="button">
+      <button
+        id="clear-log"
+        class="danger"
+        type="button"
+      >
         Clear log
       </button>
     </div>
@@ -337,7 +494,11 @@
   <script>
     "use strict";
 
-    const BUILD_ID = "0.0.1-phase1";
+    const BUILD_ID = "0.0.2-phase1b";
+
+    const RESTORE_TIMEOUT_MS = 30000;
+    const FLASH_DURATION_MS = 1000;
+    const TEST_BRIGHTNESS = 32;
 
     const elements = {
       startCamera: document.querySelector("#start-camera"),
@@ -352,21 +513,59 @@
       deviceName: document.querySelector("#device-name"),
       deviceVersion: document.querySelector("#device-version"),
       ledCount: document.querySelector("#led-count"),
-      deviceArchitecture: document.querySelector("#device-architecture"),
-      requestDuration: document.querySelector("#request-duration"),
+      deviceArchitecture:
+        document.querySelector("#device-architecture"),
+      requestDuration:
+        document.querySelector("#request-duration"),
+
+      saveState: document.querySelector("#save-state"),
+      enterTestMode:
+        document.querySelector("#enter-test-mode"),
+      flashPixel: document.querySelector("#flash-pixel"),
+      restoreState: document.querySelector("#restore-state"),
+      runControlTest:
+        document.querySelector("#run-control-test"),
+      cancelControlTest:
+        document.querySelector("#cancel-control-test"),
+      controlStatus: document.querySelector("#control-status"),
+
+      savedStateDetails:
+        document.querySelector("#saved-state-details"),
+      savedDeviceAddress:
+        document.querySelector("#saved-device-address"),
+      savedPower: document.querySelector("#saved-power"),
+      savedBrightness:
+        document.querySelector("#saved-brightness"),
+      savedPreset: document.querySelector("#saved-preset"),
+      savedPlaylist:
+        document.querySelector("#saved-playlist"),
+      savedSegments:
+        document.querySelector("#saved-segments"),
+      failsafeStatus:
+        document.querySelector("#failsafe-status"),
 
       buildId: document.querySelector("#build-id"),
       pageOrigin: document.querySelector("#page-origin"),
-      secureContext: document.querySelector("#secure-context"),
-      browserDetails: document.querySelector("#browser-details"),
+      secureContext:
+        document.querySelector("#secure-context"),
+      browserDetails:
+        document.querySelector("#browser-details"),
       cameraApi: document.querySelector("#camera-api"),
 
       copyLog: document.querySelector("#copy-log"),
       clearLog: document.querySelector("#clear-log"),
-      diagnosticLog: document.querySelector("#diagnostic-log")
+      diagnosticLog:
+        document.querySelector("#diagnostic-log")
     };
 
     let cameraStream = null;
+
+    let savedWledState = null;
+    let savedWledBaseUrl = null;
+
+    let restoreTimer = null;
+    let testInProgress = false;
+
     const logEntries = [];
 
     function setStatus(element, message, type = "") {
@@ -388,7 +587,10 @@
       }
 
       logEntries.push(entry);
-      elements.diagnosticLog.textContent = logEntries.join("\n\n");
+
+      elements.diagnosticLog.textContent =
+        logEntries.join("\n\n");
+
       elements.diagnosticLog.scrollTop =
         elements.diagnosticLog.scrollHeight;
     }
@@ -408,7 +610,9 @@
       let address = value.trim();
 
       if (!address) {
-        throw new Error("Enter a WLED IP address or hostname.");
+        throw new Error(
+          "Enter a WLED IP address or hostname."
+        );
       }
 
       if (!/^https?:\/\//i.test(address)) {
@@ -418,7 +622,9 @@
       const url = new URL(address);
 
       if (!["http:", "https:"].includes(url.protocol)) {
-        throw new Error("Only HTTP and HTTPS WLED addresses are supported.");
+        throw new Error(
+          "Only HTTP and HTTPS WLED addresses are supported."
+        );
       }
 
       url.pathname = "";
@@ -428,10 +634,31 @@
       return url.origin;
     }
 
+    function getCurrentWledBaseUrl() {
+      return normalizeWledAddress(
+        elements.wledAddress.value
+      );
+    }
+
+    function cloneValue(value) {
+      if (typeof structuredClone === "function") {
+        return structuredClone(value);
+      }
+
+      return JSON.parse(JSON.stringify(value));
+    }
+
+    function delay(milliseconds) {
+      return new Promise((resolve) => {
+        window.setTimeout(resolve, milliseconds);
+      });
+    }
+
     async function startCamera() {
       if (
         !navigator.mediaDevices ||
-        typeof navigator.mediaDevices.getUserMedia !== "function"
+        typeof navigator.mediaDevices.getUserMedia !==
+          "function"
       ) {
         setStatus(
           elements.cameraStatus,
@@ -439,7 +666,10 @@
           "error"
         );
 
-        log("Camera test failed: getUserMedia is unavailable.");
+        log(
+          "Camera test failed: getUserMedia is unavailable."
+        );
+
         return;
       }
 
@@ -453,44 +683,53 @@
       log("Requesting rear camera.");
 
       try {
-        cameraStream = await navigator.mediaDevices.getUserMedia({
-          audio: false,
-          video: {
-            facingMode: {
-              ideal: "environment"
-            },
-            width: {
-              ideal: 1280
-            },
-            height: {
-              ideal: 720
+        cameraStream =
+          await navigator.mediaDevices.getUserMedia({
+            audio: false,
+            video: {
+              facingMode: {
+                ideal: "environment"
+              },
+              width: {
+                ideal: 1280
+              },
+              height: {
+                ideal: 720
+              }
             }
-          }
-        });
+          });
 
         elements.cameraPreview.srcObject = cameraStream;
         elements.cameraPreview.hidden = false;
         elements.stopCamera.disabled = false;
 
         const [track] = cameraStream.getVideoTracks();
-        const settings = track ? track.getSettings() : {};
+
+        const settings = track
+          ? track.getSettings()
+          : {};
+
+        const capabilities =
+          track &&
+          typeof track.getCapabilities === "function"
+            ? track.getCapabilities()
+            : "Unavailable";
 
         const width = settings.width || "unknown";
         const height = settings.height || "unknown";
-        const facingMode = settings.facingMode || "unspecified";
+        const facingMode =
+          settings.facingMode || "unspecified";
 
         setStatus(
           elements.cameraStatus,
-          `Camera active: ${width} x ${height}, ${facingMode}.`,
+          `Camera active: ${width} x ${height}, ` +
+            `${facingMode}.`,
           "success"
         );
 
         log("Camera started successfully.", {
           settings,
-          capabilities:
-            track && typeof track.getCapabilities === "function"
-              ? track.getCapabilities()
-              : "Unavailable"
+          capabilities
         });
       } catch (error) {
         elements.startCamera.disabled = false;
@@ -515,6 +754,7 @@
       }
 
       cameraStream = null;
+
       elements.cameraPreview.srcObject = null;
       elements.cameraPreview.hidden = true;
 
@@ -529,11 +769,88 @@
       log("Camera stopped.");
     }
 
+    async function requestWledJson(
+      path,
+      options = {}
+    ) {
+      const baseUrl = getCurrentWledBaseUrl();
+      const requestUrl = `${baseUrl}${path}`;
+
+      const controller = new AbortController();
+
+      const timeoutId = window.setTimeout(
+        () => controller.abort(),
+        10000
+      );
+
+      const startTime = performance.now();
+
+      try {
+        const response = await fetch(requestUrl, {
+          method: options.method || "GET",
+          mode: "cors",
+          cache: "no-store",
+          credentials: "omit",
+          headers: {
+            "Accept": "application/json",
+            ...(options.body
+              ? {
+                  "Content-Type": "application/json"
+                }
+              : {})
+          },
+          body: options.body
+            ? JSON.stringify(options.body)
+            : undefined,
+          signal: controller.signal
+        });
+
+        const duration = Math.round(
+          performance.now() - startTime
+        );
+
+        if (!response.ok) {
+          throw new Error(
+            `WLED returned HTTP ${response.status} ` +
+              `${response.statusText}`
+          );
+        }
+
+        const text = await response.text();
+
+        let data = null;
+
+        if (text) {
+          try {
+            data = JSON.parse(text);
+          } catch {
+            data = text;
+          }
+        }
+
+        return {
+          data,
+          duration,
+          requestUrl
+        };
+      } catch (error) {
+        if (error.name === "AbortError") {
+          throw new Error(
+            "The WLED request timed out after 10 seconds."
+          );
+        }
+
+        throw error;
+      } finally {
+        window.clearTimeout(timeoutId);
+      }
+    }
+
     async function testWledConnection() {
       let baseUrl;
 
       try {
-        baseUrl = normalizeWledAddress(elements.wledAddress.value);
+        baseUrl = getCurrentWledBaseUrl();
       } catch (error) {
         setStatus(
           elements.wledStatus,
@@ -545,11 +862,6 @@
       }
 
       const requestUrl = `${baseUrl}/json/info`;
-      const controller = new AbortController();
-      const timeoutId = window.setTimeout(
-        () => controller.abort(),
-        10000
-      );
 
       elements.testWled.disabled = true;
       elements.wledDetails.hidden = true;
@@ -565,29 +877,20 @@
         secureContext: window.isSecureContext
       });
 
-      const startTime = performance.now();
-
       try {
-        const response = await fetch(requestUrl, {
-          method: "GET",
-          mode: "cors",
-          cache: "no-store",
-          credentials: "omit",
-          headers: {
-            "Accept": "application/json"
-          },
-          signal: controller.signal
-        });
+        const result =
+          await requestWledJson("/json/info");
 
-        const duration = Math.round(performance.now() - startTime);
+        const info = result.data;
 
-        if (!response.ok) {
+        if (
+          !info ||
+          typeof info !== "object"
+        ) {
           throw new Error(
-            `WLED returned HTTP ${response.status} ${response.statusText}`
+            "WLED did not return a valid information object."
           );
         }
-
-        const info = await response.json();
 
         elements.deviceName.textContent =
           info.name ?? "Not reported";
@@ -602,7 +905,7 @@
           info.arch ?? "Not reported";
 
         elements.requestDuration.textContent =
-          `${duration} ms`;
+          `${result.duration} ms`;
 
         elements.wledDetails.hidden = false;
 
@@ -613,72 +916,565 @@
         );
 
         log("WLED connection succeeded.", {
-          durationMs: duration,
+          durationMs: result.duration,
           name: info.name,
           version: info.ver,
           ledCount: info.leds?.count,
           architecture: info.arch
         });
       } catch (error) {
-        const duration = Math.round(performance.now() - startTime);
-
-        const message =
-          error.name === "AbortError"
-            ? "The request timed out after 10 seconds."
-            : describeError(error);
-
         setStatus(
           elements.wledStatus,
-          `WLED connection failed: ${message}`,
+          `WLED connection failed: ` +
+            `${describeError(error)}`,
           "error"
         );
 
         log("WLED connection failed.", {
-          durationMs: duration,
           requestUrl,
-          error: message,
+          error: describeError(error),
           possibleCauses: [
-            "HTTPS-to-HTTP mixed-content blocking",
-            "Local Network Access permission denied or unavailable",
+            "Local Network Access permission denied",
             "WLED does not permit cross-origin requests",
             "Incorrect WLED address",
             "WLED is unreachable from this network",
-            "Firewall or Wi-Fi client-isolation rule"
+            "Firewall or Wi-Fi client isolation"
           ]
         });
       } finally {
-        window.clearTimeout(timeoutId);
         elements.testWled.disabled = false;
       }
     }
 
+    function armRestoreFailsafe() {
+      disarmRestoreFailsafe();
+
+      restoreTimer = window.setTimeout(async () => {
+        restoreTimer = null;
+
+        log(
+          "WLED restoration failsafe activated."
+        );
+
+        try {
+          await restoreSavedState(
+            "Automatic 30-second failsafe"
+          );
+        } catch (error) {
+          setStatus(
+            elements.controlStatus,
+            `Automatic restoration failed: ` +
+              `${describeError(error)}`,
+            "error"
+          );
+
+          log("Automatic restoration failed.", {
+            error: describeError(error)
+          });
+
+          elements.failsafeStatus.textContent =
+            "Automatic restoration failed";
+        }
+      }, RESTORE_TIMEOUT_MS);
+
+      elements.failsafeStatus.textContent =
+        "Armed for automatic restoration in 30 seconds";
+
+      log("WLED restoration failsafe armed.", {
+        timeoutMs: RESTORE_TIMEOUT_MS
+      });
+    }
+
+    function disarmRestoreFailsafe() {
+      if (restoreTimer !== null) {
+        window.clearTimeout(restoreTimer);
+        restoreTimer = null;
+      }
+
+      elements.failsafeStatus.textContent =
+        "Not armed";
+    }
+
+    function requireSavedState() {
+      if (!savedWledState || !savedWledBaseUrl) {
+        throw new Error(
+          "No WLED state has been saved. " +
+            "Use Read and save state first."
+        );
+      }
+
+      const currentBaseUrl =
+        getCurrentWledBaseUrl();
+
+      if (currentBaseUrl !== savedWledBaseUrl) {
+        throw new Error(
+          "The WLED address has changed. " +
+            "Restoration to a different device is refused."
+        );
+      }
+    }
+
+    async function saveCurrentState() {
+      elements.saveState.disabled = true;
+
+      setStatus(
+        elements.controlStatus,
+        "Reading current WLED state..."
+      );
+
+      try {
+        const baseUrl = getCurrentWledBaseUrl();
+
+        const result =
+          await requestWledJson("/json/state");
+
+        if (
+          !result.data ||
+          typeof result.data !== "object"
+        ) {
+          throw new Error(
+            "WLED did not return a valid state object."
+          );
+        }
+
+        savedWledState = cloneValue(result.data);
+        savedWledBaseUrl = baseUrl;
+
+        const segments =
+          Array.isArray(savedWledState.seg)
+            ? savedWledState.seg
+            : [];
+
+        elements.savedDeviceAddress.textContent =
+          savedWledBaseUrl;
+
+        elements.savedPower.textContent =
+          savedWledState.on ? "On" : "Off";
+
+        elements.savedBrightness.textContent =
+          String(
+            savedWledState.bri ?? "Not reported"
+          );
+
+        elements.savedPreset.textContent =
+          String(
+            savedWledState.ps ?? "Not reported"
+          );
+
+        elements.savedPlaylist.textContent =
+          String(
+            savedWledState.pl ?? "Not reported"
+          );
+
+        elements.savedSegments.textContent =
+          String(segments.length);
+
+        elements.savedStateDetails.hidden = false;
+
+        elements.enterTestMode.disabled = false;
+        elements.runControlTest.disabled = false;
+        elements.restoreState.disabled = false;
+
+        setStatus(
+          elements.controlStatus,
+          "WLED state saved. Ready to enter test mode.",
+          "success"
+        );
+
+        log("WLED state saved.", {
+          address: savedWledBaseUrl,
+          durationMs: result.duration,
+          power: savedWledState.on,
+          brightness: savedWledState.bri,
+          preset: savedWledState.ps,
+          playlist: savedWledState.pl,
+          segmentCount: segments.length,
+          state: savedWledState
+        });
+      } catch (error) {
+        setStatus(
+          elements.controlStatus,
+          `Could not save state: ` +
+            `${describeError(error)}`,
+          "error"
+        );
+
+        log("Could not save WLED state.", {
+          error: describeError(error)
+        });
+      } finally {
+        elements.saveState.disabled = false;
+      }
+    }
+
+    async function enterWledTestMode() {
+      requireSavedState();
+
+      const segments =
+        Array.isArray(savedWledState.seg)
+          ? savedWledState.seg
+          : [];
+
+      if (segments.length === 0) {
+        throw new Error(
+          "The saved WLED state contains no segments."
+        );
+      }
+
+      const blackSegments = segments.map(
+        (segment, arrayIndex) => ({
+          id: Number.isInteger(segment.id)
+            ? segment.id
+            : arrayIndex,
+          on: true,
+          fx: 0,
+          frz: false,
+          col: [
+            [0, 0, 0],
+            [0, 0, 0],
+            [0, 0, 0]
+          ]
+        })
+      );
+
+      setStatus(
+        elements.controlStatus,
+        "Entering low-brightness test mode..."
+      );
+
+      /*
+       * Arm the failsafe before issuing the first state-changing
+       * command. It remains a browser-side failsafe and will not
+       * survive the browser process being terminated.
+       */
+      armRestoreFailsafe();
+
+      try {
+        const result =
+          await requestWledJson("/json/state", {
+            method: "POST",
+            body: {
+              on: true,
+              bri: TEST_BRIGHTNESS,
+              transition: 0,
+              pl: -1,
+              seg: blackSegments,
+              v: true
+            }
+          });
+
+        elements.flashPixel.disabled = false;
+        elements.cancelControlTest.disabled = false;
+
+        setStatus(
+          elements.controlStatus,
+          "Test mode active. All configured segments " +
+            "should be black.",
+          "success"
+        );
+
+        log("WLED entered test mode.", {
+          durationMs: result.duration,
+          brightness: TEST_BRIGHTNESS,
+          segmentIds: blackSegments.map(
+            (segment) => segment.id
+          )
+        });
+      } catch (error) {
+        /*
+         * Leave the failsafe armed because WLED may have applied
+         * some or all of the command before the browser observed
+         * the failure.
+         */
+        throw error;
+      }
+    }
+
+    async function flashLedZero() {
+      requireSavedState();
+
+      setStatus(
+        elements.controlStatus,
+        "Flashing LED 0 of segment 0 in green..."
+      );
+
+      const onResult =
+        await requestWledJson("/json/state", {
+          method: "POST",
+          body: {
+            on: true,
+            bri: TEST_BRIGHTNESS,
+            transition: 0,
+            seg: [
+              {
+                id: 0,
+                on: true,
+                i: [0, "00FF00"]
+              }
+            ],
+            v: true
+          }
+        });
+
+      await delay(FLASH_DURATION_MS);
+
+      const offResult =
+        await requestWledJson("/json/state", {
+          method: "POST",
+          body: {
+            transition: 0,
+            seg: [
+              {
+                id: 0,
+                i: [0, "000000"]
+              }
+            ],
+            v: true
+          }
+        });
+
+      setStatus(
+        elements.controlStatus,
+        "LED 0 flash completed. " +
+          "The black test state remains active.",
+        "success"
+      );
+
+      log("LED 0 flash completed.", {
+        segmentId: 0,
+        pixelIndexWithinSegment: 0,
+        color: "00FF00",
+        brightness: TEST_BRIGHTNESS,
+        flashDurationMs: FLASH_DURATION_MS,
+        onRequestMs: onResult.duration,
+        offRequestMs: offResult.duration
+      });
+    }
+
+    async function restoreSavedState(
+      reason = "Manual restoration"
+    ) {
+      requireSavedState();
+
+      setStatus(
+        elements.controlStatus,
+        "Restoring saved WLED state..."
+      );
+
+      const restorePayload =
+        cloneValue(savedWledState);
+
+      restorePayload.transition = 0;
+      restorePayload.v = true;
+
+      /*
+       * Remove informational or transient fields that should not
+       * be needed when posting state back to WLED.
+       */
+      delete restorePayload.error;
+
+      const result =
+        await requestWledJson("/json/state", {
+          method: "POST",
+          body: restorePayload
+        });
+
+      let presetReloaded = false;
+
+      /*
+       * Reload an active preset explicitly. This allows WLED to
+       * reconstruct state details owned by the preset rather than
+       * relying only on the state snapshot.
+       */
+      if (
+        Number.isInteger(savedWledState.ps) &&
+        savedWledState.ps > 0
+      ) {
+        await requestWledJson("/json/state", {
+          method: "POST",
+          body: {
+            ps: savedWledState.ps,
+            on: savedWledState.on,
+            bri: savedWledState.bri,
+            transition: 0,
+            v: true
+          }
+        });
+
+        presetReloaded = true;
+      }
+
+      disarmRestoreFailsafe();
+
+      elements.flashPixel.disabled = true;
+      elements.cancelControlTest.disabled = true;
+
+      setStatus(
+        elements.controlStatus,
+        "Saved WLED state restored.",
+        "success"
+      );
+
+      log("Saved WLED state restored.", {
+        reason,
+        durationMs: result.duration,
+        presetReloaded
+      });
+    }
+
+    async function runCompleteControlTest() {
+      if (testInProgress) {
+        return;
+      }
+
+      testInProgress = true;
+
+      elements.saveState.disabled = true;
+      elements.enterTestMode.disabled = true;
+      elements.flashPixel.disabled = true;
+      elements.runControlTest.disabled = true;
+      elements.cancelControlTest.disabled = false;
+
+      try {
+        requireSavedState();
+
+        log(
+          "Starting complete WLED safety test."
+        );
+
+        await enterWledTestMode();
+        await delay(500);
+
+        await flashLedZero();
+        await delay(500);
+
+        await restoreSavedState(
+          "Complete safety test"
+        );
+
+        setStatus(
+          elements.controlStatus,
+          "Complete safety test passed. " +
+            "State restoration was requested.",
+          "success"
+        );
+
+        log(
+          "Complete WLED safety test finished."
+        );
+      } catch (error) {
+        setStatus(
+          elements.controlStatus,
+          `Control test failed: ${describeError(error)}`,
+          "error"
+        );
+
+        log("Complete WLED safety test failed.", {
+          error: describeError(error)
+        });
+
+        if (
+          savedWledState &&
+          savedWledBaseUrl
+        ) {
+          try {
+            await restoreSavedState(
+              "Recovery after test failure"
+            );
+          } catch (restoreError) {
+            log(
+              "Recovery restoration also failed.",
+              {
+                error:
+                  describeError(restoreError)
+              }
+            );
+
+            setStatus(
+              elements.controlStatus,
+              "The test and automatic recovery failed. " +
+                "Open WLED directly and restore its state.",
+              "error"
+            );
+          }
+        }
+      } finally {
+        testInProgress = false;
+
+        elements.saveState.disabled = false;
+
+        elements.enterTestMode.disabled =
+          !savedWledState;
+
+        elements.runControlTest.disabled =
+          !savedWledState;
+
+        elements.restoreState.disabled =
+          !savedWledState;
+
+        elements.cancelControlTest.disabled = true;
+      }
+    }
+
+    async function cancelAndRestore() {
+      try {
+        await restoreSavedState(
+          "User cancelled the test"
+        );
+      } catch (error) {
+        setStatus(
+          elements.controlStatus,
+          `Cancellation restore failed: ` +
+            `${describeError(error)}`,
+          "error"
+        );
+
+        log("Cancellation restore failed.", {
+          error: describeError(error)
+        });
+      }
+    }
+
     async function copyDiagnosticLog() {
-      const text = elements.diagnosticLog.textContent;
+      const text =
+        elements.diagnosticLog.textContent;
 
       if (!text) {
-        log("There is no diagnostic log to copy.");
+        log(
+          "There is no diagnostic log to copy."
+        );
+
         return;
       }
 
       try {
         await navigator.clipboard.writeText(text);
-        log("Diagnostic log copied to clipboard.");
+
+        log(
+          "Diagnostic log copied to clipboard."
+        );
       } catch (error) {
-        log("Could not copy diagnostic log.", {
-          error: describeError(error)
-        });
+        log(
+          "Could not copy diagnostic log.",
+          {
+            error: describeError(error)
+          }
+        );
       }
     }
 
     function clearDiagnosticLog() {
       logEntries.length = 0;
       elements.diagnosticLog.textContent = "";
+
       log("Diagnostic log cleared.");
     }
 
     function initializeDiagnostics() {
       elements.buildId.textContent = BUILD_ID;
-      elements.pageOrigin.textContent = window.location.origin;
+
+      elements.pageOrigin.textContent =
+        window.location.origin;
 
       elements.secureContext.textContent =
         window.isSecureContext ? "Yes" : "No";
@@ -688,28 +1484,155 @@
 
       elements.cameraApi.textContent =
         navigator.mediaDevices &&
-        typeof navigator.mediaDevices.getUserMedia === "function"
+        typeof navigator.mediaDevices.getUserMedia ===
+          "function"
           ? "Available"
           : "Unavailable";
 
-      log("SparkleMap feasibility test loaded.", {
-        buildId: BUILD_ID,
-        pageOrigin: window.location.origin,
-        secureContext: window.isSecureContext,
-        online: navigator.onLine,
-        language: navigator.language,
-        platform: navigator.platform,
-        userAgent: navigator.userAgent
-      });
+      log(
+        "SparkleMap Phase 1B feasibility test loaded.",
+        {
+          buildId: BUILD_ID,
+          pageOrigin: window.location.origin,
+          secureContext: window.isSecureContext,
+          online: navigator.onLine,
+          language: navigator.language,
+          platform: navigator.platform,
+          userAgent: navigator.userAgent
+        }
+      );
     }
 
-    elements.startCamera.addEventListener("click", startCamera);
-    elements.stopCamera.addEventListener("click", stopCamera);
-    elements.testWled.addEventListener("click", testWledConnection);
-    elements.copyLog.addEventListener("click", copyDiagnosticLog);
-    elements.clearLog.addEventListener("click", clearDiagnosticLog);
+    elements.startCamera.addEventListener(
+      "click",
+      startCamera
+    );
 
-    window.addEventListener("pagehide", stopCamera);
+    elements.stopCamera.addEventListener(
+      "click",
+      stopCamera
+    );
+
+    elements.testWled.addEventListener(
+      "click",
+      testWledConnection
+    );
+
+    elements.saveState.addEventListener(
+      "click",
+      saveCurrentState
+    );
+
+    elements.enterTestMode.addEventListener(
+      "click",
+      async () => {
+        try {
+          await enterWledTestMode();
+        } catch (error) {
+          setStatus(
+            elements.controlStatus,
+            `Could not enter test mode: ` +
+              `${describeError(error)}`,
+            "error"
+          );
+
+          log(
+            "Could not enter WLED test mode.",
+            {
+              error: describeError(error)
+            }
+          );
+        }
+      }
+    );
+
+    elements.flashPixel.addEventListener(
+      "click",
+      async () => {
+        try {
+          await flashLedZero();
+        } catch (error) {
+          setStatus(
+            elements.controlStatus,
+            `LED flash failed: ` +
+              `${describeError(error)}`,
+            "error"
+          );
+
+          log("LED 0 flash failed.", {
+            error: describeError(error)
+          });
+        }
+      }
+    );
+
+    elements.restoreState.addEventListener(
+      "click",
+      async () => {
+        try {
+          await restoreSavedState(
+            "Manual restore button"
+          );
+        } catch (error) {
+          setStatus(
+            elements.controlStatus,
+            `State restoration failed: ` +
+              `${describeError(error)}`,
+            "error"
+          );
+
+          log(
+            "Manual state restoration failed.",
+            {
+              error: describeError(error)
+            }
+          );
+        }
+      }
+    );
+
+    elements.runControlTest.addEventListener(
+      "click",
+      runCompleteControlTest
+    );
+
+    elements.cancelControlTest.addEventListener(
+      "click",
+      cancelAndRestore
+    );
+
+    elements.copyLog.addEventListener(
+      "click",
+      copyDiagnosticLog
+    );
+
+    elements.clearLog.addEventListener(
+      "click",
+      clearDiagnosticLog
+    );
+
+    window.addEventListener("pagehide", () => {
+      stopCamera();
+
+      /*
+       * Browsers do not guarantee that asynchronous fetch requests
+       * will complete while the page is closing. Consequently, we
+       * do not begin a new restoration request here.
+       *
+       * The 30-second JavaScript timer protects against ordinary
+       * in-page failures, but it cannot survive browser termination.
+       * A production version will need a WLED-side session timeout.
+       */
+      if (
+        savedWledState &&
+        restoreTimer !== null
+      ) {
+        log(
+          "Page hidden while the WLED restoration " +
+            "failsafe was armed."
+        );
+      }
+    });
 
     initializeDiagnostics();
   </script>

@@ -400,6 +400,111 @@ SparkleMap can safely control arbitrary physical LED indices through WLED's exis
 
 The existing WLED individual-pixel API is sufficient for the initial sequential-scanning implementation.
 
+## Phase 2A.1: Tripod baseline with diffused matrix
+
+**Test date:** 2026-11-21
+
+### Environment
+
+- Android 10
+- Chrome 157
+- WLED 17.0.0-dev
+- ESP32
+- 32 x 8 matrix behind diffusing plastic
+- Phone mounted on tripod
+- Approximate distance: 18 inches
+- Medium household room lighting
+- Two computer monitors active
+- Three overhead LED bulbs
+- LED index 127
+- Green-signal threshold 40
+- WLED test brightness 32
+- Processing resolution 360 x 640
+- Five frames averaged per capture
+
+### Results
+
+Four repeated scans selected the correct diffused LED region.
+
+- Mean centroid: x=250.807, y=331.805
+- Horizontal centroid range: 0.259 processing pixel
+- Vertical centroid range: 0.082 processing pixel
+- Maximum radial deviation from mean: 0.148 pixel
+- Bounding-box width: 10–11 pixels
+- Bounding-box height: 13 pixels
+- Selected component area: 74–93 pixels
+- Selected image area: 0.032–0.040%
+- Peak green signal: 88–132
+- Difference processing time: 33–89 ms
+- All WLED restorations passed with zero differences
+
+### Conclusion
+
+Positive-green connected-component detection reliably isolated the
+correct illuminated region through the diffuser when the camera was
+stationary.
+
+The diffuser did not prevent accurate localization. Centroid
+repeatability was substantially better than one processing pixel.
+
+The earlier inaccurate detections were primarily associated with
+handheld camera movement and the original global absolute-difference
+algorithm.
+
+## Phase 2A.1: Bare-pixel strand tripod baseline
+
+**Test date:** 2026-11-21
+
+### Environment
+
+- Android 10
+- Chrome 157
+- WLED 17.0.0-dev
+- ESP32
+- 800 individually addressable pixels
+- Approximately 5 cm pixel spacing
+- No diffuser
+- Phone mounted on tripod
+- Approximate phone-to-pixel distance: 14 inches
+- Medium household room lighting
+- Green-signal threshold: 40
+- WLED test brightness: 32
+- Tested physical LED index: 127
+- Processing resolution: 360 x 640
+- Five frames averaged per capture
+
+### Results
+
+Three repeated scans selected the correct bare pixel.
+
+- Mean centroid: x=176.4123, y=367.0753
+- Horizontal centroid range: 0.0316 processing pixel
+- Vertical centroid range: 0.0370 processing pixel
+- Maximum radial deviation from mean: 0.0277 pixel
+- Bounding-box width: 9–10 pixels
+- Bounding-box height: 11–12 pixels
+- Selected component area: 59–60 pixels
+- Selected image area: 0.0256–0.0260%
+- Peak green signal: 153–156
+- Eligible component count: 1 per scan
+- Mean difference-processing time: 73 ms
+- All WLED restorations passed with zero differences
+
+### Comparison with diffused matrix
+
+The bare pixel produced a smaller and stronger component than the
+diffused matrix. Both installations produced highly repeatable
+centroid coordinates using the same detector and settings.
+
+No separate bare-pixel detection algorithm was required.
+
+### Conclusion
+
+Positive-green connected-component detection reliably localized an
+uncovered addressable pixel under medium household lighting.
+
+The detector now has a successful stationary-camera baseline for both
+diffused matrix LEDs and bare pixel strands.
 Coordinate-based control or a custom WLED usermod is not required for the first camera-detection prototype.
 
 A WLED-side mapping-session timeout remains desirable for a later production version because browser-side timers cannot protect against browser termination, device shutdown, or complete network loss.

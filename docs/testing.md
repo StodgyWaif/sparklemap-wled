@@ -628,3 +628,99 @@ The scan sampled four physical columns across each of eight rows:
 160, 168, 176, 184,
 192, 200, 208, 216,
 224, 232, 240, 248
+```
+
+## Phase 2C.1: Scan-speed and confidence benchmark
+
+**Test date:** 2026-11-21
+
+### Environment
+
+- Android 10
+- Chrome 157
+- WLED 17.0.0-dev
+- ESP32
+- 256 configured LEDs
+- 32 x 8 matrix behind diffusing plastic
+- Phone mounted on tripod
+- Green-signal threshold: 40
+- Test brightness: 32
+- Processing resolution: 360 x 640
+- SparkleMap build: 0.0.6-phase2c.1
+
+### Balanced profile
+
+Configuration:
+
+- Illuminated frames: 2
+- LED settling delay: 150 ms
+- Inter-LED pause: 50 ms
+
+Results:
+
+- Requested LEDs: 32
+- Successful detections: 32
+- High-confidence detections: 32
+- Warnings: 0
+- Minimum point separation: 2.822 pixels
+- Suspected duplicate positions: 0
+- Total duration: 24.67 seconds
+- Average time per LED: 770.94 ms
+- Restoration verification: passed
+- Material restoration differences: 0
+
+### Fast profile
+
+Configuration:
+
+- Illuminated frames: 1
+- LED settling delay: 75 ms
+- Inter-LED pause: 20 ms
+
+Results:
+
+- Requested LEDs: 32
+- Successful detections: 32
+- High-confidence detections: 32
+- Warnings: 0
+- Minimum point separation: 2.639 pixels
+- Suspected duplicate positions: 0
+- Total duration: 18.94 seconds
+- Average time per LED: 591.94 ms
+- Restoration verification: passed
+- Material restoration differences: 0
+
+### Comparison
+
+The Fast profile reduced scan duration by approximately 23% compared
+with Balanced and approximately 50% compared with the initial Phase 2C
+configuration.
+
+No loss of detection accuracy or confidence was observed. The overlay
+retained the expected four-column by eight-row spatial pattern.
+
+Component-dominance confidence scoring correctly classified all 32
+detections as high confidence.
+
+### Projected full-scan duration
+
+Using the measured Fast-profile average:
+
+- 256 LEDs: approximately 2 minutes 32 seconds
+- 500 LEDs: approximately 4 minutes 56 seconds
+- 800 LEDs: approximately 7 minutes 54 seconds
+
+HTTP LED-on and LED-off requests now represent the largest portion of
+the remaining scan time.
+
+### Conclusion
+
+The Fast sequential profile is suitable for the first full-range scan
+test on this installation.
+
+Future optimization should combine the previous LED-off and next
+LED-on state changes into one WLED request.
+
+Simultaneous RGB scanning remains a promising later optimization, but
+sequential green scanning should remain the compatibility baseline.
+

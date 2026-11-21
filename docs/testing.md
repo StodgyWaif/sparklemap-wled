@@ -594,6 +594,7 @@ recommend a tripod or stable phone support.
 Future handheld scanning should use frame registration or periodically
 illuminated reference LEDs to transform detections into a common
 coordinate system.
+```
 
 ## Phase 2C: Expanded spatial scan
 

@@ -565,6 +565,30 @@ Individual LED identification remained successful while handheld, but
 the resulting coordinates were not stationary.
 
 The initial complete scanning workflow should require or strongly
+
+## Phase 2B: Short multi-LED scan
+
+**Test date:** 2026-11-21
+
+### Environment
+
+- Android 10
+- Chrome 157
+- WLED 17.0.0-dev
+- ESP32
+- 256 configured LEDs
+- 32 x 8 matrix behind diffusing plastic
+- Phone mounted on tripod
+- Medium household room lighting
+- Processing resolution: 360 x 640
+- Green-signal threshold: 40
+- Test brightness: 32
+- SparkleMap build: 0.0.5-phase2b
+
+### Tested indices
+
+```text
+0, 31, 32, 63, 64, 95, 127, 128, 191, 255
 recommend a tripod or stable phone support.
 
 Future handheld scanning should use frame registration or periodically

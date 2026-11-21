@@ -788,3 +788,28 @@ One close pair was reported:
 LED 79 and LED 80
 Distance: 1.984 processing pixels
 ```
+
+## Phase 2E: Single-request LED transitions
+
+**Test date:** 2026-11-21
+
+### Environment
+
+- Android 10
+- Chrome 157
+- WLED 17.0.0-dev
+- ESP32
+- 256 configured LEDs
+- 32 x 8 matrix behind diffusing plastic
+- Phone mounted on tripod
+- Processing resolution: 360 x 640
+- Green-signal threshold: 40
+- Test brightness: 32
+- One camera frame per illuminated LED
+- LED settling delay: 75 ms
+- Inter-LED pause: 0 ms
+- SparkleMap build: 0.0.8-phase2e
+
+### Transition method
+
+Phase 2E combined two state changes into one WLED request:

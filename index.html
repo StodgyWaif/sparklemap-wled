@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-  <title>SparkleMap Phase 2A.1 Test</title>
+  <title>SparkleMap Phase 2B Test</title>
   <style>
     :root{color-scheme:light dark;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.5}
     body{max-width:1000px;margin:auto;padding:1rem;background:#f4f6f8;color:#17202a}
@@ -20,7 +20,7 @@
   </style>
 </head>
 <body>
-<header><h1>SparkleMap</h1><p class="subtitle">Phase 2A.1 green-signal detection and connected-component test</p></header>
+<header><h1>SparkleMap</h1><p class="subtitle">Phase 2B short multi-LED scan test</p></header>
 
 <section class="card">
   <h2>1. Camera</h2>
@@ -58,7 +58,24 @@
 </section>
 
 <section class="card">
-  <h2>4. Diagnostics</h2>
+  <h2>4. Short multi-LED scan</h2>
+  <div class="notice"><strong>Use a tripod for this phase.</strong> SparkleMap captures one dark reference, scans the listed physical LED indices, detects one component per LED, and draws the results over the reference frame.</div>
+  <div class="row">
+    <div class="field"><label for="scanIndices">Physical LED indices, comma separated</label><input id="scanIndices" value="0,31,32,63,64,95,127,128,191,255" autocomplete="off"></div>
+    <div class="field"><label for="scanThreshold">Green-signal threshold</label><input id="scanThreshold" type="number" min="1" max="255" step="1" value="40"></div>
+    <div class="field"><label for="scanBrightness">Test brightness</label><input id="scanBrightness" type="number" min="1" max="255" step="1" value="32"></div>
+  </div>
+  <div class="row"><button id="runMultiScan" disabled>Run short multi-LED scan</button><button id="stopMultiScan" class="danger" disabled>Stop and restore</button></div>
+  <p id="multiStatus" class="status" aria-live="polite">Start the camera and connect to WLED.</p>
+  <dl id="multiResults" hidden>
+    <dt>Requested LEDs</dt><dd id="multiRequested"></dd><dt>Successful detections</dt><dd id="multiDetected"></dd><dt>High-confidence detections</dt><dd id="multiHigh"></dd><dt>Warnings/failures</dt><dd id="multiWarnings"></dd><dt>Total scan time</dt><dd id="multiTime"></dd><dt>Restoration verification</dt><dd id="multiRestore"></dd>
+  </dl>
+  <figure id="scanFigure" hidden><figcaption>Detected LED positions over dark reference</figcaption><canvas id="scanCanvas" width="360" height="640"></canvas></figure>
+  <pre id="scanTable" hidden></pre>
+</section>
+
+<section class="card">
+  <h2>5. Diagnostics</h2>
   <dl><dt>SparkleMap build</dt><dd id="buildId"></dd><dt>Page origin</dt><dd id="origin"></dd><dt>Secure context</dt><dd id="secure"></dd><dt>Browser</dt><dd id="browser"></dd><dt>Camera API</dt><dd id="cameraApi"></dd></dl>
   <div class="row"><button id="copyLog" class="secondary">Copy diagnostic log</button><button id="clearLog" class="danger">Clear log</button></div>
   <pre id="log" aria-live="polite"></pre>
@@ -67,10 +84,10 @@
 
 <script>
 "use strict";
-const BUILD_ID="0.0.4-phase2a.1", W=360,H=640,FRAME_COUNT=5,FRAME_DELAY=50,DARK_SETTLE=500,LIGHT_SETTLE=500,RESTORE_TIMEOUT=30000,TEST_COLOR="00FF00";
-const $=id=>document.getElementById(id), e={startCamera:$("startCamera"),stopCamera:$("stopCamera"),cameraStatus:$("cameraStatus"),video:$("video"),wledAddress:$("wledAddress"),testWled:$("testWled"),wledStatus:$("wledStatus"),wledDetails:$("wledDetails"),deviceName:$("deviceName"),deviceVersion:$("deviceVersion"),ledCount:$("ledCount"),architecture:$("architecture"),requestDuration:$("requestDuration"),pixelIndex:$("pixelIndex"),threshold:$("threshold"),brightness:$("brightness"),runExperiment:$("runExperiment"),restoreNow:$("restoreNow"),experimentStatus:$("experimentStatus"),results:$("results"),resolution:$("resolution"),frames:$("frames"),selectedLed:$("selectedLed"),thresholdResult:$("thresholdResult"),maxDiff:$("maxDiff"),meanDiff:$("meanDiff"),changedCount:$("changedCount"),changedPercent:$("changedPercent"),bbox:$("bbox"),centroid:$("centroid"),darkTime:$("darkTime"),lightTime:$("lightTime"),processTime:$("processTime"),restoreResult:$("restoreResult"),canvasResults:$("canvasResults"),captureCanvas:$("captureCanvas"),darkCanvas:$("darkCanvas"),lightCanvas:$("lightCanvas"),diffCanvas:$("diffCanvas"),buildId:$("buildId"),origin:$("origin"),secure:$("secure"),browser:$("browser"),cameraApi:$("cameraApi"),copyLog:$("copyLog"),clearLog:$("clearLog"),log:$("log")};
-const captureCtx=e.captureCanvas.getContext("2d",{willReadFrequently:true}),darkCtx=e.darkCanvas.getContext("2d"),lightCtx=e.lightCanvas.getContext("2d"),diffCtx=e.diffCanvas.getContext("2d");
-let stream=null,cameraReady=false,wledConnected=false,ledCount=null,savedState=null,savedUrl=null,restoreTimer=null,restorePromise=null,running=false,logs=[];
+const BUILD_ID="0.0.5-phase2b", W=360,H=640,FRAME_COUNT=5,FRAME_DELAY=50,DARK_SETTLE=500,LIGHT_SETTLE=500,RESTORE_TIMEOUT=30000,TEST_COLOR="00FF00";
+const $=id=>document.getElementById(id), e={startCamera:$("startCamera"),stopCamera:$("stopCamera"),cameraStatus:$("cameraStatus"),video:$("video"),wledAddress:$("wledAddress"),testWled:$("testWled"),wledStatus:$("wledStatus"),wledDetails:$("wledDetails"),deviceName:$("deviceName"),deviceVersion:$("deviceVersion"),ledCount:$("ledCount"),architecture:$("architecture"),requestDuration:$("requestDuration"),pixelIndex:$("pixelIndex"),threshold:$("threshold"),brightness:$("brightness"),runExperiment:$("runExperiment"),restoreNow:$("restoreNow"),experimentStatus:$("experimentStatus"),results:$("results"),resolution:$("resolution"),frames:$("frames"),selectedLed:$("selectedLed"),thresholdResult:$("thresholdResult"),maxDiff:$("maxDiff"),meanDiff:$("meanDiff"),changedCount:$("changedCount"),changedPercent:$("changedPercent"),bbox:$("bbox"),centroid:$("centroid"),darkTime:$("darkTime"),lightTime:$("lightTime"),processTime:$("processTime"),restoreResult:$("restoreResult"),canvasResults:$("canvasResults"),captureCanvas:$("captureCanvas"),darkCanvas:$("darkCanvas"),lightCanvas:$("lightCanvas"),diffCanvas:$("diffCanvas"),scanIndices:$("scanIndices"),scanThreshold:$("scanThreshold"),scanBrightness:$("scanBrightness"),runMultiScan:$("runMultiScan"),stopMultiScan:$("stopMultiScan"),multiStatus:$("multiStatus"),multiResults:$("multiResults"),multiRequested:$("multiRequested"),multiDetected:$("multiDetected"),multiHigh:$("multiHigh"),multiWarnings:$("multiWarnings"),multiTime:$("multiTime"),multiRestore:$("multiRestore"),scanFigure:$("scanFigure"),scanCanvas:$("scanCanvas"),scanTable:$("scanTable"),buildId:$("buildId"),origin:$("origin"),secure:$("secure"),browser:$("browser"),cameraApi:$("cameraApi"),copyLog:$("copyLog"),clearLog:$("clearLog"),log:$("log")};
+const captureCtx=e.captureCanvas.getContext("2d",{willReadFrequently:true}),darkCtx=e.darkCanvas.getContext("2d"),lightCtx=e.lightCanvas.getContext("2d"),diffCtx=e.diffCanvas.getContext("2d"),scanCtx=e.scanCanvas.getContext("2d");
+let stream=null,cameraReady=false,wledConnected=false,ledCount=null,savedState=null,savedUrl=null,restoreTimer=null,restorePromise=null,running=false,multiRunning=false,multiCancelled=false,logs=[];
 const delay=ms=>new Promise(r=>setTimeout(r,ms));
 function status(el,msg,type=""){el.textContent=msg;el.className=`status ${type}`.trim()}
 function log(msg,data=null){let s=`[${new Date().toISOString()}] ${msg}`;if(data!==null)s+=`\n${JSON.stringify(data,null,2)}`;logs.push(s);e.log.textContent=logs.join("\n\n");e.log.scrollTop=e.log.scrollHeight}
@@ -78,7 +95,7 @@ function err(x){return `${x?.name||"Error"}: ${x?.message||String(x)}`}
 function clone(v){return typeof structuredClone==="function"?structuredClone(v):JSON.parse(JSON.stringify(v))}
 function baseUrl(){let a=e.wledAddress.value.trim();if(!a)throw Error("Enter a WLED IP address or hostname.");if(!/^https?:\/\//i.test(a))a=`http://${a}`;const u=new URL(a);if(!["http:","https:"].includes(u.protocol))throw Error("Only HTTP and HTTPS are supported.");return u.origin}
 function intValue(el,min,max,label){const v=parseInt(el.value,10);if(!Number.isInteger(v)||v<min||v>max)throw Error(`${label} must be between ${min} and ${max}.`);return v}
-function availability(){e.runExperiment.disabled=!cameraReady||!wledConnected||running||restorePromise!==null}
+function availability(){const blocked=!cameraReady||!wledConnected||running||multiRunning||restorePromise!==null;e.runExperiment.disabled=blocked;e.runMultiScan.disabled=blocked}
 async function request(path,opt={}){const ctl=new AbortController(),timer=setTimeout(()=>ctl.abort(),10000),start=performance.now();try{const r=await fetch(baseUrl()+path,{method:opt.method||"GET",mode:"cors",cache:"no-store",credentials:"omit",headers:{Accept:"application/json",...(opt.body?{"Content-Type":"application/json"}:{})},body:opt.body?JSON.stringify(opt.body):undefined,signal:ctl.signal});if(!r.ok)throw Error(`WLED returned HTTP ${r.status} ${r.statusText}`);const text=await r.text();let data=null;if(text){try{data=JSON.parse(text)}catch{data=text}}return{data,duration:Math.round(performance.now()-start)}}catch(x){if(x.name==="AbortError")throw Error("The WLED request timed out after 10 seconds.");throw x}finally{clearTimeout(timer)}}
 async function startCamera(){e.startCamera.disabled=true;status(e.cameraStatus,"Requesting camera access...");try{stream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:"environment"},width:{ideal:1280},height:{ideal:720}}});e.video.srcObject=stream;e.video.hidden=false;await e.video.play();if(e.video.readyState<2)await new Promise(r=>e.video.addEventListener("loadeddata",r,{once:true}));cameraReady=true;e.stopCamera.disabled=false;const t=stream.getVideoTracks()[0],settings=t.getSettings();status(e.cameraStatus,`Camera active: ${settings.width} x ${settings.height}, ${settings.frameRate} fps.`,`success`);log("Camera started successfully.",{settings,capabilities:typeof t.getCapabilities==="function"?t.getCapabilities():"Unavailable"})}catch(x){cameraReady=false;e.startCamera.disabled=false;status(e.cameraStatus,`Camera failed: ${err(x)}`,"error");log("Camera start failed.",{error:err(x)})}availability()}
 function stopCamera(){if(stream)for(const t of stream.getTracks())t.stop();stream=null;cameraReady=false;e.video.srcObject=null;e.video.hidden=true;e.startCamera.disabled=false;e.stopCamera.disabled=true;status(e.cameraStatus,"Camera stopped.");log("Camera stopped.");availability()}
@@ -132,9 +149,53 @@ function compare(expected,actual){const diffs=[],cmp=(field,a,b)=>{if(JSON.strin
 async function performRestore(reason){if(!savedState||!savedUrl)return{passed:false,skipped:true,differences:[]};clearRestore();status(e.experimentStatus,"Restoring saved WLED state...");e.restoreNow.disabled=true;const payload=clone(savedState);payload.transition=0;payload.v=true;const rr=await request("/json/state",{method:"POST",body:payload});let presetReloaded=false;if(Number.isInteger(savedState.ps)&&savedState.ps>0){await request("/json/state",{method:"POST",body:{ps:savedState.ps,on:savedState.on,bri:savedState.bri,transition:0,v:true}});presetReloaded=true}await delay(350);const vr=await request("/json/state"),diffs=compare(savedState,vr.data),passed=diffs.length===0;e.restoreResult.textContent=passed?"Passed: no material differences":`Review required: ${diffs.length} difference(s)`;log("Saved WLED state restored.",{reason,restoreRequestMs:rr.duration,verificationRequestMs:vr.duration,presetReloaded,restorationVerified:passed,differences:diffs});savedState=null;savedUrl=null;return{passed,differences:diffs}}
 function restore(reason="Manual restoration"){if(restorePromise)return restorePromise;restorePromise=performRestore(reason).catch(x=>{status(e.experimentStatus,`WLED restoration failed: ${err(x)}`,"error");log("WLED restoration failed.",{reason,error:err(x)});throw x}).finally(()=>{restorePromise=null;e.restoreNow.disabled=true;availability()});return restorePromise}
 async function run(){if(running)return;running=true;availability();e.restoreNow.disabled=false;e.results.hidden=true;e.canvasResults.hidden=true;e.restoreResult.textContent="Pending";let pixelOn=false;const started=performance.now();try{const index=intValue(e.pixelIndex,0,(ledCount??256)-1,"Physical LED index"),threshold=intValue(e.threshold,1,255,"Difference threshold"),brightness=intValue(e.brightness,1,255,"Test brightness");status(e.experimentStatus,"Saving WLED state...");await saveState();status(e.experimentStatus,"Entering black test mode...");await blackMode(brightness);await delay(DARK_SETTLE);status(e.experimentStatus,`Capturing ${FRAME_COUNT} dark reference frames...`);const dark=await averageFrames(FRAME_COUNT);put(darkCtx,dark.data);status(e.experimentStatus,`Illuminating LED ${index}...`);const on=await setPixel(index,TEST_COLOR,brightness);pixelOn=true;await delay(LIGHT_SETTLE);status(e.experimentStatus,`Capturing ${FRAME_COUNT} illuminated frames...`);const light=await averageFrames(FRAME_COUNT);put(lightCtx,light.data);const off=await setPixel(index,"000000",brightness);pixelOn=false;status(e.experimentStatus,"Calculating image difference...");const a=analyze(dark.data,light.data,threshold);showAnalysis(a);e.resolution.textContent=`${W} x ${H}`;e.frames.textContent=String(FRAME_COUNT);e.selectedLed.textContent=String(index);e.thresholdResult.textContent=String(threshold);e.maxDiff.textContent=a.maximumDifference.toFixed(0);e.meanDiff.textContent=a.meanDifference.toFixed(3);e.changedCount.textContent=a.changedPixels.toLocaleString();e.changedPercent.textContent=`${a.changedPercent.toFixed(3)}%`;e.bbox.textContent=a.boundingBox?`x=${a.boundingBox.x}, y=${a.boundingBox.y}, width=${a.boundingBox.width}, height=${a.boundingBox.height}`:"No pixels exceeded threshold";e.centroid.textContent=a.centroid?`x=${a.centroid.x.toFixed(2)}, y=${a.centroid.y.toFixed(2)}`:"No centroid calculated";e.darkTime.textContent=`${dark.duration} ms`;e.lightTime.textContent=`${light.duration} ms`;e.processTime.textContent=`${a.duration} ms`;e.results.hidden=false;e.canvasResults.hidden=false;log("Phase 2A frame-difference analysis completed.",{pixelIndex:index,threshold,brightness,processingResolution:{width:W,height:H},framesAveraged:FRAME_COUNT,darkCaptureMs:dark.duration,illuminatedCaptureMs:light.duration,differenceProcessingMs:a.duration,maximumDifference:a.maximumDifference,meanDifference:a.meanDifference,changedPixels:a.changedPixels,changedPercent:a.changedPercent,boundingBox:a.boundingBox,centroid:a.centroid,candidatePixels:a.candidatePixels,componentCount:a.componentCount,selectedComponent:a.selectedComponent,ledOnRequestMs:on.duration,ledOffRequestMs:off.duration});const r=await restore("Phase 2A experiment completed");status(e.experimentStatus,r.passed?"Phase 2A experiment completed and WLED was restored.":"Experiment completed, but restoration verification found differences.",r.passed?"success":"warning");log("Phase 2A experiment finished.",{totalDurationMs:Math.round(performance.now()-started),restorationVerified:r.passed})}catch(x){log("Phase 2A experiment failed.",{error:err(x)});if(pixelOn){try{await setPixel(parseInt(e.pixelIndex.value,10),"000000",parseInt(e.brightness.value,10)||32)}catch(y){log("Could not turn off test LED after failure.",{error:err(y)})}}if(savedState){try{await restore("Recovery after Phase 2A failure")}catch{}}status(e.experimentStatus,`Experiment failed: ${err(x)}`,"error")}finally{running=false;e.restoreNow.disabled=savedState===null;availability()}}
+
+function parseScanIndices(){
+  const maximum=(ledCount??256)-1,parts=e.scanIndices.value.split(/[\s,;]+/).filter(Boolean),values=[];
+  if(!parts.length)throw Error("Enter at least one physical LED index.");
+  for(const part of parts){const value=Number.parseInt(part,10);if(!Number.isInteger(value)||String(value)!==part.replace(/^\+/,""))throw Error(`Invalid LED index: ${part}`);if(value<0||value>maximum)throw Error(`LED index ${value} is outside 0-${maximum}.`);if(!values.includes(value))values.push(value)}
+  if(values.length>25)throw Error("Phase 2B is limited to 25 LEDs per test.");
+  return values;
+}
+function detectionConfidence(a){
+  if(!a.centroid||!a.selectedComponent)return{level:"failed",reason:"No eligible component"};
+  if(a.candidatePixels<=150&&a.componentCount<=5&&a.selectedComponent.peak>=70)return{level:"high",reason:"Clean compact signal"};
+  if(a.candidatePixels<=400&&a.componentCount<=20&&a.selectedComponent.peak>=50)return{level:"medium",reason:"Usable with background motion/noise"};
+  return{level:"low",reason:"High background motion or weak signal"};
+}
+function drawScanOverlay(reference,detections){
+  put(scanCtx,reference);
+  scanCtx.save();scanCtx.font="bold 12px system-ui";scanCtx.textBaseline="bottom";
+  for(const d of detections){if(!d.centroid)continue;const x=d.centroid.x,y=d.centroid.y,color=d.confidence.level==="high"?"#00ff66":d.confidence.level==="medium"?"#ffcc00":"#ff5555";scanCtx.strokeStyle=color;scanCtx.fillStyle=color;scanCtx.lineWidth=2;scanCtx.beginPath();scanCtx.arc(x,y,6,0,Math.PI*2);scanCtx.stroke();scanCtx.beginPath();scanCtx.moveTo(x-9,y);scanCtx.lineTo(x+9,y);scanCtx.moveTo(x,y-9);scanCtx.lineTo(x,y+9);scanCtx.stroke();scanCtx.fillText(String(d.index),x+8,y-8)}
+  scanCtx.restore();
+}
+async function runMultiLedScan(){
+  if(multiRunning)return;multiRunning=true;multiCancelled=false;availability();e.stopMultiScan.disabled=false;e.multiResults.hidden=true;e.scanFigure.hidden=true;e.scanTable.hidden=true;
+  const started=performance.now();let activeIndex=null;
+  try{
+    const indices=parseScanIndices(),threshold=intValue(e.scanThreshold,1,255,"Green-signal threshold"),brightness=intValue(e.scanBrightness,1,255,"Test brightness");
+    status(e.multiStatus,"Saving WLED state...");await saveState();status(e.multiStatus,"Entering black test mode...");await blackMode(brightness);await delay(DARK_SETTLE);
+    status(e.multiStatus,`Capturing dark reference for ${indices.length} LEDs...`);const dark=await averageFrames(FRAME_COUNT);const detections=[];
+    for(let n=0;n<indices.length;n++){
+      if(multiCancelled)break;const index=indices[n];activeIndex=index;status(e.multiStatus,`Scanning LED ${index} (${n+1} of ${indices.length})...`);
+      const on=await setPixel(index,TEST_COLOR,brightness);await delay(350);const light=await averageFrames(3);const off=await setPixel(index,"000000",brightness);activeIndex=null;
+      const a=analyze(dark.data,light.data,threshold),confidence=detectionConfidence(a);detections.push({index,centroid:a.centroid,boundingBox:a.boundingBox,confidence,candidatePixels:a.candidatePixels,componentCount:a.componentCount,peak:a.selectedComponent?.peak??0,area:a.selectedComponent?.area??0,onMs:on.duration,offMs:off.duration});
+      log("Phase 2B LED scan result.",detections[detections.length-1]);armRestore();await delay(150);
+    }
+    if(activeIndex!==null){await setPixel(activeIndex,"000000",brightness);activeIndex=null}
+    drawScanOverlay(dark.data,detections);e.scanFigure.hidden=false;e.scanTable.hidden=false;e.scanTable.textContent=JSON.stringify(detections,null,2);
+    const successful=detections.filter(d=>d.centroid),high=detections.filter(d=>d.confidence.level==="high"),warnings=detections.filter(d=>d.confidence.level!=="high");
+    e.multiRequested.textContent=String(indices.length);e.multiDetected.textContent=`${successful.length} of ${indices.length}`;e.multiHigh.textContent=String(high.length);e.multiWarnings.textContent=String(warnings.length);e.multiTime.textContent=`${Math.round(performance.now()-started)} ms`;e.multiResults.hidden=false;
+    const restoration=await restore(multiCancelled?"Phase 2B scan cancelled":"Phase 2B scan completed");e.multiRestore.textContent=restoration.passed?"Passed: no material differences":"Review required";
+    status(e.multiStatus,multiCancelled?"Scan stopped and WLED restored.":`Scan completed: ${successful.length}/${indices.length} detected, ${high.length} high confidence.`,multiCancelled?"warning":successful.length===indices.length?"success":"warning");
+    log("Phase 2B short multi-LED scan completed.",{indices,successfulDetections:successful.length,highConfidence:high.length,warnings:warnings.length,totalDurationMs:Math.round(performance.now()-started),restorationVerified:restoration.passed,detections});
+  }catch(x){log("Phase 2B multi-LED scan failed.",{error:err(x)});if(activeIndex!==null){try{await setPixel(activeIndex,"000000",parseInt(e.scanBrightness.value,10)||32)}catch{}}if(savedState){try{await restore("Recovery after Phase 2B failure")}catch{}}status(e.multiStatus,`Scan failed: ${err(x)}`,"error")}
+  finally{multiRunning=false;e.stopMultiScan.disabled=true;availability()}
+}
+async function stopMultiScan(){multiCancelled=true;e.stopMultiScan.disabled=true;status(e.multiStatus,"Stopping after the active LED and restoring WLED...","warning")}
 async function restoreNow(){try{await restore("Manual restore button");status(e.experimentStatus,"WLED restored manually.","success")}catch{}}
-e.startCamera.addEventListener("click",startCamera);e.stopCamera.addEventListener("click",stopCamera);e.testWled.addEventListener("click",testWled);e.runExperiment.addEventListener("click",run);e.restoreNow.addEventListener("click",restoreNow);e.copyLog.addEventListener("click",async()=>{try{await navigator.clipboard.writeText(e.log.textContent);log("Diagnostic log copied to clipboard.")}catch(x){log("Could not copy diagnostic log.",{error:err(x)})}});e.clearLog.addEventListener("click",()=>{logs=[];e.log.textContent="";log("Diagnostic log cleared.")});window.addEventListener("pagehide",()=>{stopCamera();if(savedState)log("Page hidden while a saved WLED state remained active. Browser shutdown may prevent client-side restoration.")});
-e.buildId.textContent=BUILD_ID;e.origin.textContent=location.origin;e.secure.textContent=isSecureContext?"Yes":"No";e.browser.textContent=navigator.userAgent;e.cameraApi.textContent=navigator.mediaDevices?.getUserMedia?"Available":"Unavailable";log("SparkleMap Phase 2A.1 test loaded.",{buildId:BUILD_ID,pageOrigin:location.origin,secureContext:isSecureContext,online:navigator.onLine,language:navigator.language,platform:navigator.platform,userAgent:navigator.userAgent,processingResolution:{width:W,height:H},frameAverageCount:FRAME_COUNT,frameIntervalMs:FRAME_DELAY,darkSettlingMs:DARK_SETTLE,ledSettlingMs:LIGHT_SETTLE});availability();
+e.startCamera.addEventListener("click",startCamera);e.stopCamera.addEventListener("click",stopCamera);e.testWled.addEventListener("click",testWled);e.runExperiment.addEventListener("click",run);e.runMultiScan.addEventListener("click",runMultiLedScan);e.stopMultiScan.addEventListener("click",stopMultiScan);e.restoreNow.addEventListener("click",restoreNow);e.copyLog.addEventListener("click",async()=>{try{await navigator.clipboard.writeText(e.log.textContent);log("Diagnostic log copied to clipboard.")}catch(x){log("Could not copy diagnostic log.",{error:err(x)})}});e.clearLog.addEventListener("click",()=>{logs=[];e.log.textContent="";log("Diagnostic log cleared.")});window.addEventListener("pagehide",()=>{stopCamera();if(savedState)log("Page hidden while a saved WLED state remained active. Browser shutdown may prevent client-side restoration.")});
+e.buildId.textContent=BUILD_ID;e.origin.textContent=location.origin;e.secure.textContent=isSecureContext?"Yes":"No";e.browser.textContent=navigator.userAgent;e.cameraApi.textContent=navigator.mediaDevices?.getUserMedia?"Available":"Unavailable";log("SparkleMap Phase 2B test loaded.",{buildId:BUILD_ID,pageOrigin:location.origin,secureContext:isSecureContext,online:navigator.onLine,language:navigator.language,platform:navigator.platform,userAgent:navigator.userAgent,processingResolution:{width:W,height:H},frameAverageCount:FRAME_COUNT,frameIntervalMs:FRAME_DELAY,darkSettlingMs:DARK_SETTLE,ledSettlingMs:LIGHT_SETTLE});availability();
 </script>
 </body>
 </html>

@@ -724,3 +724,67 @@ LED-on state changes into one WLED request.
 Simultaneous RGB scanning remains a promising later optimization, but
 sequential green scanning should remain the compatibility baseline.
 
+## Phase 2D: Full 256-LED sequential scan
+
+**Test date:** 2026-11-21
+
+### Environment
+
+- Android 10
+- Chrome 157
+- WLED 17.0.0-dev
+- ESP32
+- 256 configured LEDs
+- 32 x 8 matrix behind diffusing plastic
+- Phone mounted on tripod
+- Processing resolution: 360 x 640
+- Green-signal threshold: 40
+- Test brightness: 32
+- Illuminated frames per LED: 1
+- LED settling delay: 75 ms
+- Inter-LED pause: 20 ms
+- SparkleMap build: 0.0.7-phase2d
+
+### Cancellation test
+
+The first scan was intentionally cancelled after six completed LEDs.
+
+Results:
+
+- Requested range: 0–255
+- Completed before cancellation: 6
+- Successful detections: 6
+- High-confidence detections: 6
+- Warnings: 0
+- Restoration verification: passed
+- Material restoration differences: 0
+
+Cancellation occurred after the active LED operation, and WLED
+returned to its saved state.
+
+### Full-scan results
+
+- Requested LEDs: 256
+- Completed LEDs: 256
+- Successful detections: 256
+- High-confidence detections: 256
+- Warnings or failures: 0
+- Total duration: 153.09 seconds
+- Average time per LED: 598.0 ms
+- Restoration verification: passed
+- Material restoration differences: 0
+- Camera interruptions: 0
+- WLED request failures: 0
+
+The dots-only overlay formed a complete 32 x 8 point field over the
+physical matrix. No obvious points were missing, misplaced outside the
+matrix, or assigned to background objects.
+
+### Close point-pair warning
+
+One close pair was reported:
+
+```text
+LED 79 and LED 80
+Distance: 1.984 processing pixels
+```

@@ -509,3 +509,64 @@ Coordinate-based control or a custom WLED usermod is not required for the first 
 
 A WLED-side mapping-session timeout remains desirable for a later production version because browser-side timers cannot protect against browser termination, device shutdown, or complete network loss.
 No WLED requests failed
+
+## Phase 2A.1: Handheld diffused-matrix comparison
+
+**Test date:** 2026-11-21
+
+### Environment
+
+- Android 10
+- Chrome 157
+- WLED 17.0.0-dev
+- ESP32
+- 32 x 8 matrix behind diffusing plastic
+- Phone held by hand
+- Approximate distance: 17 inches
+- Medium household room lighting
+- LED index 127
+- Green-signal threshold 40
+- WLED test brightness 32
+- Processing resolution 360 x 640
+- Five frames averaged per capture
+
+### Results
+
+The detector selected the correct illuminated region during all three
+handheld runs.
+
+- Mean centroid: x=262.754, y=254.913
+- Horizontal centroid range: 4.359 processing pixels
+- Vertical centroid range: 6.223 processing pixels
+- Maximum radial deviation from mean: 3.715 pixels
+- Bounding-box width: 12–14 pixels
+- Bounding-box height: 17–21 pixels
+- Selected component area: 109–136 pixels
+- Selected image area: 0.047–0.059%
+- Candidate pixels: 123–530
+- Eligible components: 2–38
+- All WLED restorations passed with zero differences
+
+### Comparison with tripod baseline
+
+The tripod centroid varied by less than 0.3 processing pixel
+horizontally and less than 0.1 pixel vertically.
+
+The handheld centroid varied by approximately 4.4 pixels horizontally
+and 6.2 pixels vertically. Handheld movement also created many
+additional green-signal components along high-contrast scene edges.
+
+The component scorer still selected the actual LED in all three test
+runs.
+
+### Conclusion
+
+Individual LED identification remained successful while handheld, but
+the resulting coordinates were not stationary.
+
+The initial complete scanning workflow should require or strongly
+recommend a tripod or stable phone support.
+
+Future handheld scanning should use frame registration or periodically
+illuminated reference LEDs to transform detections into a common
+coordinate system.

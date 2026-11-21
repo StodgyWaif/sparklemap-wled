@@ -594,3 +594,36 @@ recommend a tripod or stable phone support.
 Future handheld scanning should use frame registration or periodically
 illuminated reference LEDs to transform detections into a common
 coordinate system.
+
+## Phase 2C: Expanded spatial scan
+
+**Test date:** 2026-11-21
+
+### Environment
+
+- Android 10
+- Chrome 157
+- WLED 17.0.0-dev
+- ESP32
+- 256 configured LEDs
+- 32 x 8 matrix behind diffusing plastic
+- Phone mounted on tripod
+- Medium household room lighting
+- Processing resolution: 360 x 640
+- Green-signal threshold: 40
+- Test brightness: 32
+- SparkleMap build: 0.0.6-phase2c
+
+### Scan pattern
+
+The scan sampled four physical columns across each of eight rows:
+
+```text
+0, 8, 16, 24,
+32, 40, 48, 56,
+64, 72, 80, 88,
+96, 104, 112, 120,
+128, 136, 144, 152,
+160, 168, 176, 184,
+192, 200, 208, 216,
+224, 232, 240, 248

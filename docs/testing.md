@@ -813,3 +813,29 @@ Distance: 1.984 processing pixels
 ### Transition method
 
 Phase 2E combined two state changes into one WLED request:
+
+### Phase 2E.1 repeatability observation
+
+Two additional full scans completed with successful WLED restoration
+and average scan rates of 332–343 ms per LED.
+
+All 256 LEDs produced detections, but confidence varied:
+
+- Scan 1: 188 high confidence, 68 medium confidence
+- Scan 2: 152 high confidence, 104 medium confidence
+
+Most medium detections had strong component dominance but peak green
+signals below the provisional high-confidence threshold of 85.
+
+The second scan also assigned nearly identical coordinates to adjacent
+pairs:
+
+- LEDs 22 and 23: 0.030 processing pixel apart
+- LEDs 181 and 182: 0.064 processing pixel apart
+
+These separations are too small to represent distinct physical LEDs.
+Physical adjacency should not automatically exempt nearly identical
+coordinates from duplicate detection.
+
+The next revision will refresh the dark reference periodically and
+retry questionable detections using conservative capture settings.

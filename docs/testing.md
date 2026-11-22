@@ -968,3 +968,64 @@ orientation.
 SparkleMap successfully converted an exported raw physical scan into a
 validated and functional WLED ledmap.json file without requiring
 manual map construction.
+
+## Phase 3.1: Sparse logical map
+
+**Test date:** 2026-11-22
+
+### Input
+
+- Raw physical-index detections: 256
+- Physical LED count: 256
+- Layout mode: Sparse surface with empty cells
+- Logical dimensions: 40 x 10
+- Logical cells: 400
+- Expected empty cells: 144
+- Rotation: 0 degrees
+- Horizontal mirroring: disabled
+- Vertical mirroring: disabled
+- SparkleMap build: 0.1.1-phase3.1
+
+### Generation results
+
+- Assigned physical indices: 256
+- Empty logical cells: 144
+- Missing physical indices: 0
+- Duplicate physical indices: 0
+- Map validation: passed
+- Downloaded filename: ledmap.json
+
+Every physical LED index appeared exactly once. Unused logical cells
+were represented by -1 entries.
+
+### WLED configuration
+
+The physical LED count remained 256.
+
+WLED was configured with:
+
+- Strip or panel: 2D Matrix
+- Panel count: 1
+- First LED: Top Left
+- Orientation: Horizontal
+- Serpentine: disabled
+- Logical dimensions: 40 x 10
+- Offsets: 0
+
+The generated map was uploaded through the Gap File control.
+
+### Validation
+
+WLED accepted the 400-cell logical map while continuing to control only
+256 physical LEDs.
+
+Spatial presets behaved normally. PixelForge scrolling text also
+displayed normally despite the 144 empty logical cells.
+
+### Conclusion
+
+SparkleMap successfully generated and deployed a sparse WLED map whose
+logical dimensions exceeded the physical LED count.
+
+WLED correctly ignored -1 cells while preserving spatial effects and
+text rendering.

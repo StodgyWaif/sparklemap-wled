@@ -1029,3 +1029,36 @@ logical dimensions exceeded the physical LED count.
 
 WLED correctly ignored -1 cells while preserving spatial effects and
 text rendering.
+
+### Partial physical-output mapping limitation
+
+A sparse 24 x 16 map was generated from physical indices 0 through 63
+of an 800-pixel output.
+
+The map contained:
+
+- Logical cells: 384
+- Mapped physical indices: 64
+- Empty cells: 320
+- Physical-index range: 0–63
+- Missing scanned indices: 0
+- Duplicate scanned indices: 0
+
+Despite containing no references above index 63, physical LEDs beyond
+63 continued to receive effect output while WLED remained configured
+for 800 LEDs.
+
+Padding the map to 800 entries with trailing -1 values did not prevent
+outputs above index 63 from lighting.
+
+For the 64-pixel fixture, the WLED output length must therefore be
+temporarily changed from 800 to 64.
+
+SparkleMap should treat complete physical-output coverage as a
+deployment requirement:
+
+configured physical LED count = scanned physical LED count
+
+Partial scans may be used for detection and map-preview testing, but a
+deployable ledmap should require scanning the complete configured
+physical output.

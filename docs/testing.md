@@ -788,3 +788,132 @@ One close pair was reported:
 LED 79 and LED 80
 Distance: 1.984 processing pixels
 ```
+
+## Phase 2E: Single-request LED transitions
+
+**Test date:** 2026-11-21
+
+### Environment
+
+- Android 10
+- Chrome 157
+- WLED 17.0.0-dev
+- ESP32
+- 256 configured LEDs
+- 32 x 8 matrix behind diffusing plastic
+- Phone mounted on tripod
+- Processing resolution: 360 x 640
+- Green-signal threshold: 40
+- Test brightness: 32
+- One camera frame per illuminated LED
+- LED settling delay: 75 ms
+- Inter-LED pause: 0 ms
+- SparkleMap build: 0.0.8-phase2e
+
+### Transition method
+
+Phase 2E combined two state changes into one WLED request:
+
+### Phase 2E.1 repeatability observation
+
+Two additional full scans completed with successful WLED restoration
+and average scan rates of 332–343 ms per LED.
+
+All 256 LEDs produced detections, but confidence varied:
+
+- Scan 1: 188 high confidence, 68 medium confidence
+- Scan 2: 152 high confidence, 104 medium confidence
+
+Most medium detections had strong component dominance but peak green
+signals below the provisional high-confidence threshold of 85.
+
+The second scan also assigned nearly identical coordinates to adjacent
+pairs:
+
+- LEDs 22 and 23: 0.030 processing pixel apart
+- LEDs 181 and 182: 0.064 processing pixel apart
+
+These separations are too small to represent distinct physical LEDs.
+Physical adjacency should not automatically exempt nearly identical
+coordinates from duplicate detection.
+
+The next revision will refresh the dark reference periodically and
+retry questionable detections using conservative capture settings.
+
+## Phase 2E.2: Raw physical scan and generated-map validation
+
+**Test date:** 2026-11-22
+
+### Physical installation
+
+- Four 8 x 8 LED panels
+- Total LEDs: 256
+- Physical display dimensions: 32 x 8
+- Panels arranged physically from right to left
+- Each panel begins at its bottom-right pixel
+- Each panel occupies 64 consecutive physical indices
+
+### Raw scan preparation
+
+WLED was temporarily configured as a one-dimensional strip so that
+SparkleMap addressed raw physical LED indices without an existing 2D
+panel transformation.
+
+### Raw scan results
+
+- Requested LEDs: 256
+- Completed LEDs: 256
+- Initial high-confidence detections: 246
+- Retried detections: 10
+- Corrected by retry: 10
+- Final high-confidence detections: 256
+- Unresolved detections: 0
+- Minimum point separation: 1.877 pixels
+- Close point pairs: 0
+- Total duration: 93.383 seconds
+- Average time per LED: 364.78 ms
+- Restoration verification: passed
+- Material restoration differences: 0
+
+### Generated physical map
+
+The raw scan recovered the physical arrangement of all four boards.
+
+The generated 32 x 8 map placed the panels in visual left-to-right
+order while translating each logical position to its raw physical LED
+index.
+
+### Successful WLED installation procedure
+
+1. Open Config > 2D Configuration.
+2. Set Strip or panel to 2D Matrix.
+3. Configure one panel only: Panel 0.
+4. Set 1st LED to Top Left.
+5. Set Orientation to Horizontal.
+6. Disable Serpentine.
+7. Set dimensions to 32 x 8.
+8. Leave both offsets at zero.
+9. Under Gap File, choose the generated map file and upload it.
+10. Click Save.
+
+### Validation
+
+PixelForge scrolling text displayed TEST in the correct position and
+orientation after the generated map was installed.
+
+The earlier identity map failed because the scan had been performed
+while WLED's existing four-panel 2D transformation was active. The raw
+1D scan produced the correct non-identity map.
+
+### Conclusion
+
+SparkleMap successfully converted raw physical LED indices into a
+working WLED 2D map.
+
+This validates the core project objective:
+
+raw physical LED index
+→ camera coordinate
+→ logical 2D position
+→ generated WLED map
+→ correctly rendered 2D content

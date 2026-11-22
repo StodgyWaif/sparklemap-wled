@@ -917,3 +917,54 @@ raw physical LED index
 → logical 2D position
 → generated WLED map
 → correctly rendered 2D content
+
+## Phase 3: Scan-to-map generation
+
+**Test date:** 2026-11-22
+
+### Input
+
+- Raw physical-index scan from SparkleMap Phase 2E.2
+- Physical LEDs: 256
+- Logical dimensions: 32 x 8
+- Rotation: 0 degrees
+- Horizontal mirroring: disabled
+- Vertical mirroring: disabled
+
+### Results
+
+- Imported detections: 256
+- Assigned physical indices: 256
+- Missing physical indices: 0
+- Duplicate physical indices: 0
+- Logical rows: 8
+- Physical indices per row: 32
+- Map validation: passed
+- Downloaded filename: ledmap.json
+
+The generator corrected the camera's perspective-related row skew,
+identified eight complete logical rows, sorted each row from visual
+left to right, and produced the same logical-to-physical arrangement
+as the previously validated map.
+
+### WLED validation
+
+The generated file was uploaded through WLED's Gap File control using:
+
+- Strip or panel: 2D Matrix
+- Panel count: 1
+- Panel: Panel 0
+- First LED: Top Left
+- Orientation: Horizontal
+- Serpentine: disabled
+- Dimensions: 32 x 8
+- Offsets: 0
+
+PixelForge displayed scrolling text in the correct position and
+orientation.
+
+### Conclusion
+
+SparkleMap successfully converted an exported raw physical scan into a
+validated and functional WLED ledmap.json file without requiring
+manual map construction.

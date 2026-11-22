@@ -1029,3 +1029,123 @@ logical dimensions exceeded the physical LED count.
 
 WLED correctly ignored -1 cells while preserving spatial effects and
 text rendering.
+
+### Partial physical-output mapping limitation
+
+A sparse 24 x 16 map was generated from physical indices 0 through 63
+of an 800-pixel output.
+
+The map contained:
+
+- Logical cells: 384
+- Mapped physical indices: 64
+- Empty cells: 320
+- Physical-index range: 0–63
+- Missing scanned indices: 0
+- Duplicate scanned indices: 0
+
+Despite containing no references above index 63, physical LEDs beyond
+63 continued to receive effect output while WLED remained configured
+for 800 LEDs.
+
+Padding the map to 800 entries with trailing -1 values did not prevent
+outputs above index 63 from lighting.
+
+For the 64-pixel fixture, the WLED output length must therefore be
+temporarily changed from 800 to 64.
+
+SparkleMap should treat complete physical-output coverage as a
+deployment requirement:
+
+configured physical LED count = scanned physical LED count
+
+Partial scans may be used for detection and map-preview testing, but a
+deployable ledmap should require scanning the complete configured
+physical output.
+
+## Phase 3B: Irregular sparse-surface mapping
+
+**Test date:** 2026-11-22
+
+### Physical installation
+
+- Addressable pixel string
+- Tested physical pixels: 64
+- Physical output length during deployment: 64
+- Pixels arranged in three irregular loops on a flat surface
+- Pixel spacing: approximately 5 cm
+- Camera mounted above the complete arrangement
+- Physical indices scanned in raw one-dimensional mode
+
+### Logical map
+
+- Layout mode: Sparse surface with empty cells
+- Logical dimensions: 24 x 16
+- Logical cells: 384
+- Assigned physical indices: 64
+- Empty logical cells: 320
+- Missing physical indices: 0
+- Duplicate physical indices: 0
+- Rotation: 0 degrees
+- Horizontal mirroring: disabled
+- Vertical mirroring: disabled
+
+### Sparse-geometry correction
+
+The original sparse algorithm applied matrix-style row-skew correction
+and stretched the camera X and Y dimensions independently.
+
+Those operations distorted the irregular physical shape.
+
+Phase 3.3 changed sparse generation to:
+
+- Preserve unmodified camera geometry
+- Use one uniform scale for both axes
+- Preserve the physical aspect ratio
+- Center the mapped installation in the logical canvas
+- Assign each physical LED to a unique nearest logical cell
+
+Regular-grid row-skew correction remains available only for complete
+rectangular matrices.
+
+### Static-line validator correction
+
+The original validator sent logical cell numbers directly to WLED's
+individual-pixel API. This bypassed the generated logical-to-physical
+map.
+
+The corrected validator translates:
+
+logical cell
+→ generated map entry
+→ raw physical LED index
+
+Gap cells containing -1 are ignored.
+
+### Validation
+
+Static logical lines were tested at:
+
+- 0 degrees
+- 45 degrees
+- 90 degrees
+- Multiple line positions
+- Multiple line thicknesses
+
+The illuminated physical LEDs corresponded to the mapped points
+intersected by the logical line preview.
+
+Increasing line thickness selected nearby mapped pixels predictably.
+Changing line position moved the physical selection across the
+installation. No unconfigured physical pixels illuminated.
+
+### Conclusion
+
+SparkleMap successfully mapped an irregularly arranged physical pixel
+string into a sparse WLED 2D logical space.
+
+The resulting map preserved the recognizable physical arrangement and
+supported predictable spatial selection through horizontal, vertical,
+and diagonal logical lines.
+
+This validates SparkleMap's primary intended use case.

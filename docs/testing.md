@@ -1149,3 +1149,97 @@ supported predictable spatial selection through horizontal, vertical,
 and diagonal logical lines.
 
 This validates SparkleMap's primary intended use case.
+
+## Phase 4: Integrated mapping workflow
+
+**Test date:** 2026-11-23
+
+### Build
+
+```text
+0.2.2-phase4.2.2
+
+### Tested workflow
+
+The integrated application successfully completed:
+
+  1. WLED connection and runtime LED-count verification
+  2. Raw physical-index camera scan
+  3. Periodic dark-reference refresh
+  4. Targeted detection retries
+  5. WLED state restoration
+  6. Sparse logical-map generation
+  7. Dynamic WLED installation instructions
+  8. ledmap.json download
+  9. WLED 2D configuration access
+  10. Live physical validation
+  11. Final saved-state restoration
+
+### Map generation
+
+The tested irregular installation used:
+
+- Physical LEDs: 64
+- Logical dimensions: 24 x 16
+- Logical cells: 384
+- Mapped cells: 64
+- Empty cells: 320
+- Layout mode: sparse surface
+- Aspect ratio: preserved
+- Rotation: 0 degrees
+- Mirroring: disabled
+
+The generated map contained each physical index exactly once and used -1 for empty logical cells.
+
+### Deployment guidance
+
+The application displayed the exact WLED configuration values in a responsive label/value layout.
+
+The installation section also provided a direct link to WLED's 2D configuration page.
+
+### Live validation
+
+The following validation patterns operated successfully:
+
+- Static line
+- Center point
+- Horizontal divider
+- Vertical divider
+- Center cross
+- Circle
+- Square
+- Logical canvas outline
+- All mapped pixels
+
+Live preview updated WLED after changes to:
+
+- Pattern
+- Rotation
+- Position
+- Thickness
+- Pattern size
+- Color
+
+Changing patterns reset the controls to appropriate defaults.
+
+The physical LEDs selected by each pattern corresponded to the mapped logical cells shown in the browser preview.
+
+### Scaling observation
+
+Pattern controls must remain practical for installations larger and denser than the 64-pixel test fixture.
+
+Future versions should support:
+
+- Relative pattern thickness based on logical dimensions
+- Optional cell-based thickness
+- Pattern size expressed as a percentage
+- Normalized center X and center Y controls
+- Adaptive live-preview request timing
+- Changed-pixel-only WLED updates
+- Manual-send mode for very large installations
+
+### Conclusion
+
+Phase 4 successfully combined scanning, map generation, deployment instructions, and physical validation into one browser-based workflow.
+
+The primary SparkleMap workflow is now functionally proven.

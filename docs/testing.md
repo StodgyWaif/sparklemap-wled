@@ -1512,17 +1512,118 @@ Phase 5.1 corrected relative validation thickness by enforcing a minimum effecti
 
 Relative and cell-based thickness modes now both produce visible physical output. Live pattern validation, center controls, pattern-size controls, and changed-pixel-only updates continued working as expected.
 
-Phase 5 and Phase 5.1 are ready to merge into main.
+## Phase 6: Website, documentation, and branding
 
+**Test date:** 2026-11-23
 
+### Website structure
 
+The SparkleMap project was reorganized into:
 
+```text
+/
+├── index.html
+├── about/
+├── app/
+├── docs/
+├── support/
+├── privacy/
+└── assets/
+```
+The browser application moved from the site root to:
+```
+/app/
+```
+The root now contains the public project landing page.
 
+### Pages tested
 
+The following routes loaded successfully:
+```
+/
+ /about/
+ /app/
+ /docs/
+ /support/
+ /privacy/
+```
+Navigation links between the pages operated correctly.
 
+### Application regression
 
+The SparkleMap application continued functioning from /app/.
 
+Moving the application to a different path did not change the website origin. Browser localStorage remains shared across paths on the same origin.
 
+The following Phase 5 functionality remained available:
+
+- WLED connection
+- Camera scanning
+- Session save and resume
+- Session export and import
+- Regular and sparse map generation
+- ledmap.json download
+- Dynamic WLED installation instructions
+- Live validation patterns
+- Relative and cell-based thickness
+- Pattern center and size controls
+- Changed-pixel-only updates
+
+### Public website content
+
+The website includes:
+
+- Project landing page
+- About page
+- SparkleMap application
+- Documentation hub
+- GitHub links
+- Support and donation page
+- Privacy page
+
+GitHub repository:
+```
+https://github.com/StodgyWaif/sparklemap-wled
+```
+Support link:
+```
+https://buymeacoffee.com/stodgywaif
+```
+Project attribution:
+```
+StodgyWaif
+```
+
+License
+
+The project uses the MIT License with:
+```
+Copyright (c) 2026 StodgyWaif
+```
+
+### Privacy documentation
+
+The website explains that:
+
+- Camera frames are processed locally in the browser
+- Camera frames are not uploaded by SparkleMap
+- Session data is stored in browser storage
+- Browser storage is isolated by website origin
+- WLED requests are sent directly from the browser to the supplied device address on the local network
+
+### Branding
+
+An initial SparkleMap logo and favicon were added.
+
+The current mark represents irregular LED points transforming into an organized logical grid.
+
+Additional logo concepts remain available for final branding review before the public beta announcement.
+
+### Conclusion
+
+The Phase 6 website and documentation package passed route, navigation, mobile-layout, and application-regression testing.
+
+SparkleMap now has a public project website suitable for beta release preparation.
 
 
 

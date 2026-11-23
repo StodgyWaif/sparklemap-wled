@@ -1158,7 +1158,7 @@ This validates SparkleMap's primary intended use case.
 
 ```text
 0.2.2-phase4.2.2
-
+```
 ### Tested workflow
 
 The integrated application successfully completed:
@@ -1243,3 +1243,295 @@ Future versions should support:
 Phase 4 successfully combined scanning, map generation, deployment instructions, and physical validation into one browser-based workflow.
 
 The primary SparkleMap workflow is now functionally proven.
+
+## Phase 5: Production UX and session workflow
+
+**Test date:** 2026-11-23
+
+### Build
+
+```text
+0.3.0-phase5
+```
+### Test environment
+
+- Android Chrome
+- Phone accessed through Windows Phone Link
+- Cloudflare Pages preview deployment
+- WLED 17.0.0-dev
+- ESP32 controller
+- Physical test fixture: 64 addressable pixels
+- Logical map dimensions: 24 x 16
+- Layout type: sparse irregular surface
+- Browser-based HTTP communication with WLED
+
+### Session management
+
+Phase 5 added:
+
+- Save session to browser storage
+- Resume previous session
+- Export session JSON
+- Import session JSON
+- Start over and clear browser session
+- Automatic session saving after scanning
+- Automatic session saving after map generation
+
+The saved session includes:
+
+- WLED address
+- Raw scan data and centroids
+- Generated map
+- Logical dimensions
+- Layout mode
+- Rotation and mirroring
+- Validation-pattern settings
+- Physical-validation confirmation
+
+Camera video and captured camera frames are not stored.
+
+### Session test results
+
+Session save and resume worked when the application remained on the same website origin.
+
+A session saved on one Cloudflare preview deployment could not be restored from another deployment URL.
+
+Example preview origins:
+```text
+https://d21ade7a.sparklemap-wled.pages.dev/
+https://491cd7ab.sparklemap-wled.pages.dev/
+```
+The second preview displayed:
+```
+No saved session exists on this device
+```
+This is expected because browser localStorage is isolated by origin. Each Cloudflare deployment hostname receives separate browser storage.
+
+Portable session transfer remains available through:
+```
+Export session
+Import session
+```
+The final production address will remain stable, so locally saved sessions should persist across normal production updates as long as the hostname and browser profile do not change.
+
+### Detection review
+
+Phase 5 added a detection-review section showing:
+
+- Non-high-confidence detections
+- Centroid collisions below 0.5 processing pixel
+- Advisory optical-quality warnings
+- Geometric conditions requiring review
+
+The deliberately irregular test fixture contained pixels pointing in different directions and producing uneven direct light and reflections.
+
+Optical confidence is therefore treated as advisory when:
+
+- Every physical index is assigned exactly once
+- No centroid collision is present
+- The generated geometry is plausible
+- Physical validation patterns match the logical preview
+
+Centroid collisions below 0.5 processing pixel remain blocking issues.
+
+### Scalable validation controls
+
+Phase 5 added:
+
+- Relative thickness based on logical-map dimensions
+- Optional thickness measured in logical cells
+- Center X control
+- Center Y control
+- Pattern size expressed as a percentage
+- Adaptive live-preview timing
+- Changed-pixel-only WLED updates
+
+Adaptive live-preview delays are:
+
+| Mapped physical LEDs	| Delay |
+| :--- | :---: |
+| 1–256	| 125 ms |
+| 257–800	| 225 ms |
+| 801–2,000	| 400 ms |
+| More than 2,000	| 650 ms |
+
+Changed-pixel-only updates transmit commands only for:
+
+- Newly selected physical LEDs
+- Previously selected LEDs that must turn off
+- Physical LEDs whose color changed
+
+This reduces HTTP request payloads for larger installations.
+
+### Validation controls tested
+
+The following controls and patterns remained functional:
+
+- Static line
+- Center point
+- Horizontal divider
+- Vertical divider
+- Center cross
+- Circle
+- Square
+- Logical canvas outline
+- All mapped pixels
+- Pattern thickness
+- Pattern size
+- Center X
+- Center Y
+- Signed rotation
+- Position
+- Color
+- Live preview
+- Manual send
+- Clear mapped LEDs
+- Restore saved WLED state
+
+### Phase 5 result
+
+Phase 5 successfully added production-oriented session handling, detection review, scalable validation controls, and reduced live-update traffic.
+
+The only session limitation found was expected browser-origin isolation across different Cloudflare preview deployment hostnames. Export and Import Session provide a reliable transfer method during preview testing.
+
+## Phase 5.1: Relative validation-pattern thickness correction
+
+**Test date:** 2026-11-23
+
+### Build
+```text
+0.3.1-phase5.1
+```
+### Problem
+
+The initial relative-thickness implementation could calculate a value below one logical cell.
+
+For the tested 24 x 16 logical map:
+
+```
+Shorter dimension: 16 cells
+Relative thickness: 5%
+Calculated thickness: 0.8 cell
+```
+A fractional thickness below one cell could fail to intersect any integer logical-cell centers. In that condition, no physical LEDs were selected.
+
+### Correction
+
+Relative thickness is now calculated as:
+```
+min(width, height) x percentage / 100
+```
+The result is clamped to a minimum of:
+```
+1 logical cell
+```
+Examples for a 24 x 16 map:
+
+| Relative setting	| Raw result	| Applied thickness	|
+| :--- | :---: | :---: |
+| 1%	| 0.16 cell	| 1 cell	|
+| 5%	| 0.80 cell	| 1 cell	|
+| 10%	| 1.60 cells	| 1.60 cells	|
+| 25%	| 4.00 cells	| 4.00 cells	|
+
+### Regression results
+
+The relative-thickness mode successfully illuminated mapped physical pixels after the correction.
+
+Diagnostics reported:
+```
+thicknessUnit: relative
+thicknessControl: 5
+effectiveThicknessCells: 1
+```
+
+The corrected relative mode was tested with:
+
+- Static line
+- Horizontal divider
+- Vertical divider
+- Center cross
+- Circle
+- Pattern-size changes
+- Signed line rotation
+- Live preview
+
+Representative results included:
+
+```
+Pattern: line
+Relative thickness: 5%
+Effective thickness: 1 logical cell
+Physical LEDs selected: 10
+```
+```
+Pattern: horizontal divider
+Relative thickness: 5%
+Effective thickness: 1 logical cell
+Physical LEDs selected: 10
+```
+```
+Pattern: vertical divider
+Relative thickness: 5%
+Effective thickness: 1 logical cell
+Physical LEDs selected: 6
+```
+```
+Pattern: center cross
+Relative thickness: 5%
+Effective thickness: 1 logical cell
+Physical LEDs selected: 19
+```
+Circle validation responded to changes in:
+
+- Center X
+- Center Y
+- Pattern size
+- Relative thickness
+
+The selected physical indices changed predictably as the circle moved or changed size.
+
+### Session-origin observation
+
+The Phase 5.1 application correctly saved sessions on the current Cloudflare preview origin.
+
+Sessions did not automatically transfer to another hashed Cloudflare preview deployment because each preview hostname has separate browser storage.
+
+This is accepted as a preview-testing limitation.
+
+Users should use:
+```
+Export session
+Import session
+```
+when moving between preview deployment addresses.
+
+### Conclusion
+
+Phase 5.1 corrected relative validation thickness by enforcing a minimum effective thickness of one logical cell.
+
+Relative and cell-based thickness modes now both produce visible physical output. Live pattern validation, center controls, pattern-size controls, and changed-pixel-only updates continued working as expected.
+
+Phase 5 and Phase 5.1 are ready to merge into main.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

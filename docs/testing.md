@@ -1689,7 +1689,71 @@ in the tested browser and WLED environment. A guided manual fallback
 will remain necessary for browsers or WLED devices that block these
 operations.
 
+### RC2 automated WLED map installation
 
+**Test date:** 2026-11-24
+
+The SparkleMap WLED filesystem capability test previously confirmed
+that the browser could list, upload, read, compare, and delete files
+on the WLED filesystem.
+
+The RC2 installer then tested the complete map-file installation
+workflow.
+
+#### Required preparation
+
+An existing ledmap.json must be deleted before WLED can be reliably
+changed back to 1D Strip mode.
+
+The verified preparation sequence was:
+
+1. Back up the current WLED configuration and mapping files.
+2. Delete ledmap.json.
+3. Delete stale 2d-gaps.json, if present.
+4. Set WLED 2D Configuration to 1D Strip.
+5. Save the configuration.
+6. Reboot WLED.
+
+#### Automated installation results
+
+- WLED version: 16.0.1
+- Physical LED count: 256
+- Generated logical dimensions: 32 x 8
+- Mapped physical indices: 256
+- Existing mapping files before installation: none
+- Recovery package creation: passed
+- Stale mapping-file removal: passed
+- ledmap.json upload: passed
+- Installed-file byte comparison: passed
+- WLED reboot: passed
+- WLED reconnection: passed
+- Logical matrix verification: 32 x 8
+- Active map verification: map 0
+- WLED-native PixelForge validation: passed
+
+The generated ledmap remained functional after WLED reboot.
+
+#### Confirmed deployment workflow
+
+The correct custom-map deployment workflow is:
+
+raw 1D WLED output
+→ upload generated ledmap.json through /edit
+→ reboot WLED
+→ verify logical dimensions
+→ run a WLED-native 2D validation pattern
+
+The generated map must not be uploaded through the Gap File control.
+Gap File creates 2d-gaps.json and is not the SparkleMap deployment
+mechanism.
+
+#### Conclusion
+
+Automated backup, mapping-file removal, ledmap.json installation,
+read-back verification, reboot monitoring, and logical-dimension
+verification are feasible from the hosted SparkleMap application.
+
+For beta, changing WLED to 1D Strip remains a guided manual checkpoint.
 
 
 

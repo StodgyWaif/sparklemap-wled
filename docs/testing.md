@@ -1755,7 +1755,53 @@ verification are feasible from the hosted SparkleMap application.
 
 For beta, changing WLED to 1D Strip remains a guided manual checkpoint.
 
+### Automated WLED 1D preparation
 
+**Test date:** 2026-11-24
+
+SparkleMap automatically prepared WLED for custom ledmap deployment.
+
+#### Initial state
+
+- WLED version: 16.0.1
+- Physical LED count: 256
+- Matrix panel count: 0
+- Matrix panel records: 0
+- Existing mapping file: ledmap.json
+- Existing ledmap size: 945 bytes
+
+#### Recovery package
+
+SparkleMap created and requested a download of a recovery package
+containing:
+
+- cfg.json
+- bkp.cfg.json
+- presets.json
+- ledmap.json
+- Runtime WLED state
+- Runtime WLED device information
+- Full WLED configuration object
+
+#### Automated preparation
+
+SparkleMap:
+
+1. Deleted ledmap.json.
+2. Deleted 2d-gaps.json when present.
+3. Posted the following configuration through /json/cfg:
+
+```json
+{
+  "hw": {
+    "led": {
+      "matrix": {
+        "mpc": 0,
+        "panels": []
+      }
+    }
+  }
+}
 
 
 

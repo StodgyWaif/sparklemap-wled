@@ -1842,6 +1842,204 @@ SparkleMap can safely:
 
 The automatic preparation workflow is ready to be integrated with the tested automated ledmap.json installer.
 
+### RC2 automated deployment and validator-addressing regression
+
+**Test date:** 2026-11-24
+
+**SparkleMap build:**
+
+```text
+0.5.0-beta.1-rc2
+```
+
+**WLED version:**
+
+```text
+16.0.1
+```
+
+#### Test fixture
+
+- Physical LEDs: 256
+- Physical installation: four connected 8 x 8 panels
+- Generated logical dimensions: 32 x 8
+- Layout mode: Complete rectangular grid
+- Deployment method: Automated ledmap.json installation
+- Native validation method: PixelForge scrolling text
+
+#### Automated deployment results
+
+SparkleMap completed the integrated deployment workflow:
+
+1. Connected to WLED.
+2. Verified the physical LED count was 256.
+3. Verified the generated map dimensions were 32 x 8.
+4. Generated a recovery package.
+5. Backed up:
+   - cfg.json
+   - bkp.cfg.json
+   - presets.json
+6. Removed existing ledmap.json and 2d-gaps.json files.
+7. Posted a zero-panel matrix configuration through /json/cfg.
+8. Rebooted WLED and verified ordinary 1D Strip preparation.
+9. Uploaded the generated map as ledmap.json.
+10. Read the installed file back and confirmed an exact byte-for-byte
+    match.
+11. Rebooted WLED again.
+12. Verified:
+    - Physical LED count: 256
+    - Logical width: 32
+    - Logical height: 8
+    - Active map ID: 0
+
+The automated deployment checks passed.
+
+#### WLED-native validation
+
+PixelForge scrolling text displayed correctly after deployment.
+
+This confirmed that WLED loaded ledmap.json and correctly applied the
+generated map to its native logical 2D rendering pipeline.
+
+The user confirmed WLED-native validation after deployment.
+
+Result:
+
+```text
+Automated WLED deployment: Passed
+Installed ledmap.json verification: Passed
+WLED reboot and reconnection: Passed
+Logical dimensions: Passed
+Active map ID: Passed
+PixelForge native validation: Passed
+```
+
+#### SparkleMap static-pattern regression
+
+After ledmap.json was installed, SparkleMap's static-line and shape
+validation patterns appeared jumbled.
+
+The diagnostic log showed that SparkleMap continued translating logical
+cells through the generated map before sending individual LED commands.
+
+For example, a horizontal logical line was translated into physical
+indices such as:
+
+```text
+231–224
+167–160
+103–96
+39–32
+```
+
+This addressing method is correct while WLED is in raw 1D scanning mode,
+before ledmap.json is installed.
+
+After ledmap.json is installed, WLED interprets individual segment
+addresses as logical positions and applies ledmap.json internally.
+SparkleMap therefore applied the mapping a second time:
+
+```text
+Logical validation pattern
+→ SparkleMap logical-to-physical translation
+→ WLED interprets values as logical addresses
+→ WLED applies ledmap.json
+→ incorrect physical output
+```
+
+The regression was caused by double application of the map.
+
+#### Required validator modes
+
+SparkleMap requires two explicit validation modes.
+
+##### Generated-map physical validation
+
+Use before installing ledmap.json:
+
+```text
+Logical cell
+→ generated.map[logical cell]
+→ raw physical LED index
+```
+
+Purpose:
+
+- Validate the generated mapping while WLED remains in raw 1D mode
+- Confirm physical LEDs correspond to SparkleMap's logical preview
+
+##### Installed WLED-map validation
+
+Use after installing ledmap.json:
+
+```text
+Logical cell
+→ logical segment index
+→ WLED applies ledmap.json
+→ physical LED
+```
+
+Purpose:
+
+- Confirm WLED installed and applies the generated map correctly
+- Exercise the same mapping path used by native WLED effects
+
+SparkleMap should automatically change to Installed WLED-map validation
+after the automated deployment workflow passes.
+
+#### Duplicate pattern transmissions
+
+The diagnostic log also showed duplicate transmissions for some pattern
+changes.
+
+Examples included:
+
+- Center point sent twice
+- Vertical divider sent twice
+- Circle sent twice
+
+The pattern-change handler was triggering both:
+
+1. An immediate update
+2. A queued live-preview update
+
+The corrected implementation should cancel any pending debounce and send
+the newly selected pattern exactly once.
+
+#### Conclusion
+
+The deployed ledmap.json and WLED-native rendering pipeline passed.
+
+The static-pattern failure did not indicate a bad scan, map, upload, or
+WLED configuration. The failure was isolated to SparkleMap's
+post-deployment validator, which applied the generated map twice.
+
+Final status:
+
+```text
+Raw scan data: Passed
+Map generation: Passed
+Automated WLED preparation: Passed
+Automated ledmap.json installation: Passed
+Installed-file comparison: Passed
+Reboot persistence: Passed
+WLED-native PixelForge validation: Passed
+SparkleMap post-deployment validation: Failed
+Root cause: Double application of ledmap.json
+Map rescan required: No
+Map regeneration required: No
+Application correction required: Yes
+```
+
+#### RC2.1 requirements
+
+- Add explicit physical and installed-map validation modes.
+- Automatically select installed-map mode after deployment succeeds.
+- Send logical indices after ledmap.json is installed.
+- Continue using generated physical indices before installation.
+- Display the active validation mode in the interface.
+- Cancel pending debounce when a pattern change is sent immediately.
+- Send each pattern change exactly once.
 
 
 

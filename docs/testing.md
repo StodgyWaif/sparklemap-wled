@@ -2041,6 +2041,157 @@ Application correction required: Yes
 - Cancel pending debounce when a pattern change is sent immediately.
 - Send each pattern change exactly once.
 
+### RC2.1 installed-map validation correction
+
+**Test date:** 2026-11-24
+
+**SparkleMap build:**
+
+```text
+0.5.0-beta.1-rc2.1
+```
+
+**WLED version:**
+
+```text
+16.0.1
+```
+
+#### Test fixture
+
+- Physical LEDs: 256
+- Physical installation: four connected 8 x 8 panels
+- Logical dimensions: 32 x 8
+- Deployment method: Automated 1D preparation and ledmap.json installation
+- Validation mode after deployment: Installed WLED map using logical outputs
+
+#### Results
+
+RC2.1 completed the following successfully:
+
+- Connected to WLED.
+- Generated a valid 32 x 8 regular map.
+- Inspected the deployment target.
+- Created a recovery package.
+- Removed stale mapping files.
+- Configured ordinary 1D Strip mode.
+- Rebooted and reconnected to WLED.
+- Uploaded ledmap.json.
+- Verified ledmap.json byte-for-byte.
+- Verified 256 physical LEDs.
+- Verified logical dimensions of 32 x 8.
+- Verified map ID 0.
+- Automatically changed validation addressing to Installed WLED map.
+- Confirmed WLED-native validation after deployment.
+- Confirmed SparkleMap logical validation patterns matched the matrix.
+
+The diagnostic log confirmed:
+
+```text
+validationMode: installed-wled-map
+generatedMapTranslationApplied: false
+```
+
+This shows that SparkleMap sent logical addresses and allowed WLED to
+apply ledmap.json. The previous double-mapping defect was corrected.
+
+#### Pattern tests
+
+The following patterns operated correctly in installed-map mode:
+
+- Static line
+- Horizontal divider
+- Vertical divider
+- Center cross
+- Circle
+- Square
+- Logical canvas outline
+- All mapped pixels
+- 45-degree line
+
+The user confirmed the physical pattern matched the logical preview.
+
+#### Relative-thickness observation
+
+The Center Point pattern selected no logical cells at small relative
+thickness values on the 32 x 8 matrix.
+
+The logical center of an even-dimension matrix is located between four
+cells:
+
+```text
+Center X: 15.5
+Center Y: 3.5
+Distance to each nearest cell center: approximately 0.707 cell
+```
+
+At the default relative thickness of 5 percent:
+
+```text
+Shorter dimension: 8 cells
+Raw thickness: 0.4 cell
+Applied minimum thickness: 1 cell
+Center-point radius: 0.5 cell
+```
+
+A radius of 0.5 cell does not reach any of the four nearest cell centers.
+The first visible result occurred at approximately 18 percent:
+
+```text
+Effective thickness: 1.44 cells
+Center-point radius: 0.72 cell
+```
+
+That radius reaches the four cells nearest the center.
+
+This is a pattern-geometry issue rather than a WLED addressing or map
+installation failure.
+
+#### Recommended correction
+
+Center Point should not depend on the shared line-thickness radius.
+SparkleMap should always select the nearest mapped logical cell or cells:
+
+- Odd width and odd height: one center cell
+- Even width or even height: the two nearest center cells on that axis
+- Even width and even height: four center cells
+- Sparse maps: nearest mapped cell or cells to the mathematical center
+
+The Center Point pattern should hide or disable the thickness control.
+A future optional Center Marker Size control may allow:
+
+```text
+1 cell
+2 x 2 cells
+3 x 3 cells
+```
+
+#### Additional observations
+
+- An initial sparse 24 x 16 generation attempt assigned only 209 of 256
+  detections and correctly failed. Switching to regular 32 x 8 succeeded.
+- Some slider movements produced diagnostic entries with no changed
+  addresses. This is expected when different slider values quantize to
+  the same selected logical cells.
+- A small number of near-simultaneous duplicate diagnostic entries were
+  still observed during rapid slider movement. This did not change the
+  final physical result but can be reduced by suppressing no-op log
+  entries and tightening the live-update queue.
+
+#### Conclusion
+
+```text
+Automated deployment: Passed
+Installed ledmap.json: Passed
+WLED-native validation: Passed
+Installed-map addressing correction: Passed
+SparkleMap pattern validation: Passed
+Relative Center Point behavior: Needs minor correction
+Release impact: Non-blocking usability defect
+```
+
+RC2.1 is considered a successful build. The Center Point calculation
+should be corrected in RC2.2 before beta release packaging.
 
 
 

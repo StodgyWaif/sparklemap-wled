@@ -1625,7 +1625,7 @@ The Phase 6 website and documentation package passed route, navigation, mobile-l
 
 SparkleMap now has a public project website suitable for beta release preparation.
 
-### Phase 7 regular-matrix deployment result
+## Phase 7: regular-matrix deployment result
 
 The correct custom-map deployment procedure was established.
 

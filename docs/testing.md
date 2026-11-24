@@ -1625,9 +1625,69 @@ The Phase 6 website and documentation package passed route, navigation, mobile-l
 
 SparkleMap now has a public project website suitable for beta release preparation.
 
+### Phase 7 regular-matrix deployment result
 
+The correct custom-map deployment procedure was established.
 
+WLED must first be configured as a raw 1D Strip. Any existing
+ledmap.json and 2d-gaps.json files must be removed.
 
+The generated logical-to-physical map is then uploaded directly through
+/edit as ledmap.json. Its width and height fields establish the WLED
+logical 2D coordinate space.
+
+After reboot, WLED reported:
+
+- Physical LED count: 256
+- Logical matrix width: 32
+- Logical matrix height: 8
+- Active map ID: 0
+- Logical segment: X 0–32, Y 0–8
+
+PixelForge scrolling text displayed correctly after reboot and after a
+complete power cycle.
+
+Configuring a native WLED panel at the same time as ledmap.json caused
+mapping interference. Uploading the file through Gap File created
+2d-gaps.json and did not provide the required deployment behavior.
+
+Result:
+
+- Raw camera scan: passed
+- Map generation: passed
+- Direct ledmap.json deployment: passed
+- WLED native effect validation: passed
+- Reboot persistence: passed
+- Power-cycle persistence: passed
+
+### WLED filesystem capability test
+
+SparkleMap successfully accessed the WLED filesystem from a Cloudflare
+Pages preview deployment.
+
+The test completed:
+
+- File listing: passed
+- Test-file upload: passed
+- Filename verification: passed
+- File read-back: passed
+- Exact content comparison: passed
+- File deletion: passed
+- Deletion confirmation: passed
+
+The temporary file was named:
+
+sparklemap-capability-test.json
+
+The test did not alter cfg.json, presets.json, ledmap.json, or
+2d-gaps.json.
+
+Conclusion:
+
+Automated ledmap backup, upload, verification, and cleanup are feasible
+in the tested browser and WLED environment. A guided manual fallback
+will remain necessary for browsers or WLED devices that block these
+operations.
 
 
 

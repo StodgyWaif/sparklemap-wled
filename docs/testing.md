@@ -1802,6 +1802,50 @@ SparkleMap:
     }
   }
 }
+```
+
+4. Rebooted WLED.
+5. Waited for WLED to reconnect.
+6. Verified that no mapping files remained.
+7. Verified that the physical LED count remained 256.
+
+### Post-reboot result
+
+WLED omitted the matrix configuration object after reboot.
+
+This is a valid representation of ordinary 1D Strip mode.
+
+SparkleMap interpreted the omitted matrix object as:
+
+- Matrix panel count: 0
+- Matrix panel records: 0
+- Active custom map files: 0
+
+The WLED 2D Configuration page displayed:
+```
+1D Strip
+```
+
+### Conclusion
+
+Automatic WLED 1D preparation passed.
+
+SparkleMap can safely:
+
+- Back up WLED configuration and mapping files
+- Remove active mapping files
+- Set matrix panel count to zero
+- Reboot WLED
+- Monitor reconnection
+- Verify ordinary 1D Strip mode
+- Preserve the configured physical LED count
+
+The automatic preparation workflow is ready to be integrated with the tested automated ledmap.json installer.
+
+
+
+
+
 
 
 

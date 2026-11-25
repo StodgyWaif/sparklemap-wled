@@ -91,7 +91,7 @@ Width: 32
 Height: 8
 Horizontal offset: 0
 Vertical offset: 0
-Gap File: ledmap.json
+Upload directly through /edit as ledmap.json
 ```
 
 - [ ] Upload the map.
@@ -199,7 +199,7 @@ Width: 24
 Height: 16
 Horizontal offset: 0
 Vertical offset: 0
-Gap File: ledmap.json
+Upload directly through /edit as ledmap.json
 ```
 
 - [ ] Upload the map.

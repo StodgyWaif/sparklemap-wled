@@ -4,3 +4,6 @@ html[data-theme="light"]{color-scheme:light}html[data-theme="dark"]{color-scheme
 
 /* RC3.1 theme control alignment */
 .nav{gap:.55rem!important}.theme-control{display:flex;align-items:center;margin-left:.15rem}.theme-control .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}.theme-select{max-width:106px;min-height:38px;padding:.35rem 1.8rem .35rem .65rem;font-size:.9rem}@media(max-width:900px){.nav{flex-wrap:wrap}.theme-control{margin-left:auto}}
+
+/* RC3.2 header correction */
+.theme-control{font-size:0!important;margin-left:.25rem!important}.theme-control>*{font-size:.9rem}.theme-control::before,.theme-control::after{content:none!important}.theme-select{width:98px!important;max-width:98px!important}.nav{column-gap:.7rem!important}.links{column-gap:.8rem!important}

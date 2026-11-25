@@ -7,3 +7,6 @@ html[data-theme="light"]{color-scheme:light}html[data-theme="dark"]{color-scheme
 
 /* RC3.2 header correction */
 .theme-control{font-size:0!important;margin-left:.25rem!important}.theme-control>*{font-size:.9rem}.theme-control::before,.theme-control::after{content:none!important}.theme-select{width:98px!important;max-width:98px!important}.nav{column-gap:.7rem!important}.links{column-gap:.8rem!important}
+
+/* RC3.3 compact theme icon */
+.site-theme-toggle{flex:0 0 42px;width:42px;height:42px;padding:0;border:1px solid var(--line);border-radius:50%;background:var(--panel);color:var(--text);font:700 1.15rem/1 system-ui;cursor:pointer}.site-theme-toggle:focus-visible{outline:3px solid color-mix(in srgb,var(--blue) 40%,transparent);outline-offset:2px}@media(max-width:760px){.site-theme-toggle{margin-left:auto}.nav{min-height:64px}.brand img{width:36px;height:36px}}

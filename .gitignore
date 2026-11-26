@@ -1,0 +1,21 @@
+# Local configuration and secrets
+.env
+.env.*
+*.pem
+*.key
+*.p12
+*.pfx
+
+# SparkleMap user exports and recovery data
+sparklemap-*-recovery-*.json
+sparklemap-session-*.json
+sparklemap-scan-*.json
+ledmap-*.json
+diagnostic*.log
+*.local.json
+
+# OS/editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

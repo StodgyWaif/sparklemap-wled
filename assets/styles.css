@@ -10,3 +10,5 @@ html[data-theme="light"]{color-scheme:light}html[data-theme="dark"]{color-scheme
 
 /* RC3.3 compact theme icon */
 .site-theme-toggle{flex:0 0 42px;width:42px;height:42px;padding:0;border:1px solid var(--line);border-radius:50%;background:var(--panel);color:var(--text);font:700 1.15rem/1 system-ui;cursor:pointer}.site-theme-toggle:focus-visible{outline:3px solid color-mix(in srgb,var(--blue) 40%,transparent);outline-offset:2px}@media(max-width:760px){.site-theme-toggle{margin-left:auto}.nav{min-height:64px}.brand img{width:36px;height:36px}}
+
+.site-beta-warning{margin:1rem auto;padding:.8rem 1rem;max-width:66rem;border:1px solid #c47a00;border-radius:14px;background:#fff3d6;color:#4e3400}.site-beta-warning strong{color:#8a4c00}html[data-theme="dark"] .site-beta-warning{background:#332607;color:#ffe9b0;border-color:#ffc96b}html[data-theme="dark"] .site-beta-warning strong{color:#ffc96b}

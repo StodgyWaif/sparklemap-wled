@@ -1,0 +1,79 @@
+name: Bug report
+description: Report reproducible SparkleMap behavior
+title: "[Bug]: "
+labels: ["bug", "needs-triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Remove private network details, Wi-Fi credentials, API tokens, and sensitive WLED presets before posting. Keep the recovery package private unless a maintainer specifically requests a redacted copy.
+  - type: input
+    id: sparklemap-build
+    attributes:
+      label: SparkleMap build
+      placeholder: 0.5.0-beta.1-rc4.6
+    validations:
+      required: true
+  - type: input
+    id: wled-version
+    attributes:
+      label: WLED version
+      placeholder: 0.15.0 or 17.0.0-dev
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Browser, OS, and device
+      placeholder: Chrome 131, Android 15, Pixel 8
+    validations:
+      required: true
+  - type: input
+    id: geometry
+    attributes:
+      label: LED and map geometry
+      placeholder: 64 physical LEDs; sparse 17 x 23
+    validations:
+      required: true
+  - type: dropdown
+    id: stage
+    attributes:
+      label: Workflow stage
+      options: [Session, Connect or prepare, Camera scan, Import or review, Generate, Install, Validate, Diagnostics or website]
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behavior
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual behavior and reproduction steps
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Redacted diagnostic log
+      description: Remove local IP addresses, hostnames, Wi-Fi details, and private preset content.
+      render: text
+  - type: checkboxes
+    id: attachments
+    attributes:
+      label: Optional test files
+      options:
+        - label: I can attach a redacted scan JSON.
+        - label: I can attach the generated ledmap.json.
+        - label: The issue occurs after deployment or reboot.
+  - type: checkboxes
+    id: safety
+    attributes:
+      label: Safety confirmation
+      options:
+        - label: I backed up WLED configuration and presets before reproducing this issue.
+          required: true
+        - label: I removed credentials and personally identifiable information from this report.
+          required: true

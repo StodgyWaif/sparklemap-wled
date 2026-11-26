@@ -1,0 +1,37 @@
+name: Feature request
+description: Propose an improvement to SparkleMap
+title: "[Feature]: "
+labels: ["enhancement", "needs-triage"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem or use case
+      description: Describe the physical installation and the friction the proposal would remove.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed behavior
+    validations:
+      required: true
+  - type: input
+    id: geometry
+    attributes:
+      label: Relevant LED geometry
+      placeholder: 250-pixel tree, irregular 1D string, sparse map
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
+  - type: checkboxes
+    id: scope
+    attributes:
+      label: Area
+      options:
+        - label: Camera scanning
+        - label: Map generation or recommendations
+        - label: WLED installation or recovery
+        - label: Validation patterns
+        - label: Website, documentation, or accessibility

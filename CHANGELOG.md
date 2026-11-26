@@ -1,0 +1,25 @@
+# Changelog
+
+## 0.5.0-beta.1 - Unreleased
+
+### Added
+- Guided seven-step mapping workflow plus session management.
+- Full-window camera scanning and import workflow.
+- Automatic regular and sparse map-size recommendations.
+- Recovery-first WLED preparation and automated `ledmap.json` deployment.
+- Byte-for-byte installed-file verification and reboot monitoring.
+- Raw-physical and installed-map validation modes.
+- Center Marker and Mapped Shape Boundary patterns.
+- Session save, resume, export, and import.
+- Public-beta warnings, privacy guidance, and structured GitHub issue forms.
+
+### Changed
+- WLED logical-cell counts are distinguished from physical output counts.
+- Thickness controls use meaningful levels.
+- Camera scans skip the unnecessary import page after completion.
+- User-facing network, permission, and recovery errors were clarified.
+
+### Fixed
+- Sparse-map deployment on WLED builds reporting logical cells.
+- Center markers on sparse maps with an empty geometric center.
+- Guided navigation numbering, bottom clearance, import controls, deployment progress, and task spinners.

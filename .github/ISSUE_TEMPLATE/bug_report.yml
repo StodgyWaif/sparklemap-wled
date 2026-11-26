@@ -1,37 +1,38 @@
 name: Bug report
 description: Report reproducible SparkleMap behavior
 title: "[Bug]: "
-labels: ["bug", "needs-triage"]
+labels:
+  - bug
 body:
   - type: markdown
     attributes:
       value: |
-        Remove private network details, Wi-Fi credentials, API tokens, and sensitive WLED presets before posting. Keep the recovery package private unless a maintainer specifically requests a redacted copy.
+        Remove private network details, Wi-Fi credentials, tokens, presets, and recovery-package contents before posting.
   - type: input
-    id: sparklemap-build
+    id: build
     attributes:
       label: SparkleMap build
-      placeholder: 0.5.0-beta.1-rc4.6
+      placeholder: 0.5.0-beta.1-rc4.9
     validations:
       required: true
   - type: input
-    id: wled-version
+    id: wled
     attributes:
       label: WLED version
-      placeholder: 0.15.0 or 17.0.0-dev
+      placeholder: 16.0.1 or 17.0.0-dev
     validations:
       required: true
   - type: input
     id: environment
     attributes:
-      label: Browser, OS, and device
+      label: Browser, operating system, and device
       placeholder: Chrome 131, Android 15, Pixel 8
     validations:
       required: true
   - type: input
     id: geometry
     attributes:
-      label: LED and map geometry
+      label: Physical LEDs and logical map
       placeholder: 64 physical LEDs; sparse 17 x 23
     validations:
       required: true
@@ -39,7 +40,21 @@ body:
     id: stage
     attributes:
       label: Workflow stage
-      options: [Session, Connect or prepare, Camera scan, Import or review, Generate, Install, Validate, Diagnostics or website]
+      options:
+        - Session
+        - Connect or prepare
+        - Camera scan
+        - Import or review
+        - Generate
+        - Install
+        - Validate
+        - Diagnostics or website
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Reproduction steps
     validations:
       required: true
   - type: textarea
@@ -51,29 +66,21 @@ body:
   - type: textarea
     id: actual
     attributes:
-      label: Actual behavior and reproduction steps
+      label: Actual behavior
     validations:
       required: true
   - type: textarea
     id: logs
     attributes:
       label: Redacted diagnostic log
-      description: Remove local IP addresses, hostnames, Wi-Fi details, and private preset content.
+      description: Remove local addresses, hostnames, Wi-Fi details, presets, and recovery data.
       render: text
-  - type: checkboxes
-    id: attachments
-    attributes:
-      label: Optional test files
-      options:
-        - label: I can attach a redacted scan JSON.
-        - label: I can attach the generated ledmap.json.
-        - label: The issue occurs after deployment or reboot.
   - type: checkboxes
     id: safety
     attributes:
-      label: Safety confirmation
+      label: Safety and privacy
       options:
         - label: I backed up WLED configuration and presets before reproducing this issue.
           required: true
-        - label: I removed credentials and personally identifiable information from this report.
+        - label: I removed credentials, private network details, and personal information.
           required: true

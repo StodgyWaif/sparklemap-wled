@@ -4,7 +4,7 @@
 <head>
 <meta charset="utf-8"/>
 <meta content="width=device-width,initial-scale=1,viewport-fit=cover" name="viewport"/><script>(()=>{const v=localStorage.getItem('sparklemap-theme')||'system';const a=v==='system'?(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'):v;document.documentElement.dataset.theme=a;document.documentElement.dataset.themePreference=v})();</script>
-<title>SparkleMap Beta RC4.12.1</title>
+<title>SparkleMap Beta RC4.13.1</title>
 <style>
 :root{color-scheme:light dark;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.45}body{max-width:1080px;margin:auto;padding:1rem;background:#f4f6f8;color:#17202a}h1,h2{line-height:1.2}.subtitle{color:#52606d}.card{margin:1rem 0;padding:1rem;border:1px solid #cbd2d9;border-radius:12px;background:#fff;box-shadow:0 2px 8px #0001}.row{display:flex;flex-wrap:wrap;gap:.75rem;align-items:end;margin-top:.75rem}.field{flex:1 1 210px}label{display:block;margin-bottom:.3rem;font-weight:650}input,select{box-sizing:border-box;width:100%;min-height:44px;padding:.65rem;border:1px solid #9aa5b1;border-radius:8px;font:inherit}input[type=number]{max-width:170px}input[type=color]{max-width:90px;padding:.2rem}button{min-height:44px;padding:.65rem 1rem;border:0;border-radius:8px;background:#0867c7;color:#fff;font:inherit;font-weight:650;cursor:pointer}button.secondary{background:#536471}button.danger{background:#b42318}button.quick{background:#08783e}button:disabled{opacity:.55;cursor:not-allowed}.status{min-height:1.5rem;margin:.75rem 0 0;font-weight:650}.success{color:#08783e}.warning{color:#a15c00}.error{color:#b42318}.note{padding:.75rem;border-left:4px solid #0867c7;background:#eef7ff}dl{display:grid;grid-template-columns:minmax(190px,270px) 1fr;gap:.4rem 1rem}dt{font-weight:650}dd{margin:0;overflow-wrap:anywhere}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:1rem}figure{margin:1rem 0 0;padding:.75rem;border:1px solid #cbd2d9;border-radius:10px;background:#00000008}figcaption{margin-bottom:.5rem;font-weight:650}canvas{display:block;width:100%;height:auto;border-radius:6px;background:#111}pre{max-height:440px;overflow:auto;padding:.8rem;border-radius:8px;background:#111827;color:#d1fae5;white-space:pre-wrap;overflow-wrap:anywhere}.range-value{display:inline-block;min-width:4rem;font-variant-numeric:tabular-nums}[hidden]{display:none!important}@media(max-width:560px){dl{grid-template-columns:1fr}button{flex:1 1 100%}input[type=number]{max-width:none}}@media(max-width:560px){.instruction-grid{grid-template-columns:1fr}}@media(prefers-color-scheme:dark){.instruction-box{background:#101820;color:#ecf0f1;border-color:#647685}body{background:#101820;color:#ecf0f1}.subtitle{color:#b8c4ce}.card{border-color:#40505e;background:#1d2933}input,select{border-color:#647685;background:#101820;color:#fff}.success{color:#5ee89b}.warning{color:#ffca6a}.error{color:#ff8a80}.note{background:#132c41}figure{border-color:#40505e}}
 .checkline{display:flex!important;gap:.55rem;align-items:center}.checkline input[type="checkbox"]{appearance:auto!important;-webkit-appearance:checkbox!important;width:1.15rem!important;height:1.15rem!important;min-height:0!important;flex:0 0 auto;margin:0}.checkline span{display:inline!important;line-height:1.35}.session-actions{display:flex;flex-wrap:wrap;gap:.65rem}.compact-note{font-size:.92rem;color:#52606d}.review-list{max-height:220px;overflow:auto;padding:.6rem;border:1px solid #cbd2d9;border-radius:8px}.metric-good{color:#08783e;font-weight:700}.metric-review{color:#a15c00;font-weight:700}.busy::before{content:"";display:inline-block;width:.9em;height:.9em;margin-right:.45rem;border:.16em solid currentColor;border-right-color:transparent;border-radius:50%;vertical-align:-.12em;animation:spin .7s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}.deploy-step{display:grid;grid-template-columns:2rem 1fr auto;gap:.65rem;align-items:center;padding:.6rem 0;border-bottom:1px solid #cbd2d9}.deploy-mark{text-align:center;font-size:1.15rem}.deploy-actions{display:flex;flex-wrap:wrap;gap:.65rem;margin-top:.85rem}.deploy-summary{padding:.8rem;border:1px solid #9aa5b1;border-radius:8px;background:#00000008}.native-gate{padding:.75rem;border-left:4px solid #a15c00;background:#fff8e8;border-radius:8px}.native-gate.pass{border-left-color:#08783e;background:#ecfff4}.hidden-control{display:none!important}.validation-mode{padding:.8rem;border:1px solid #9aa5b1;border-radius:8px;background:#00000008}.validation-mode strong{display:block;margin-bottom:.25rem}
@@ -15,58 +15,60 @@ body{background:var(--app-bg)!important;color:var(--app-text)!important;padding-
 /* RC3.1 mobile layout refinements */
 .native-appbar{height:48px!important;padding:max(.2rem,env(safe-area-inset-top)) .75rem .2rem!important}.appbar-title{font-size:.98rem!important}.appbar-subtitle{font-size:.72rem!important;line-height:1.15}.appbar-actions .icon-button{width:38px!important;height:38px!important;min-height:38px!important}.guided-mode{padding-top:3.6rem!important}.guided-mode>h1,.guided-mode>h1+.subtitle{display:none}.guide-progress{gap:.3rem!important;margin:.1rem 0 .45rem!important;padding:.15rem .1rem!important}.guide-dot{width:auto!important;height:30px!important;min-height:30px!important;padding:.15rem .55rem!important;border-radius:999px!important;background:var(--app-surface-2)!important;color:var(--app-muted)!important;font-size:.72rem!important;border:1px solid var(--app-line)!important}.guide-dot.active{background:var(--app-primary)!important;color:var(--app-on-primary)!important;border-color:var(--app-primary)!important}.guide-dot.done{border-color:var(--app-success)!important;color:var(--app-success)!important}.guided-mode section.card[data-guide-step].active-step{margin:.35rem 0!important;max-height:calc(100dvh - 156px);overflow:auto;overscroll-behavior:contain}.guide-bottom{padding:.45rem .75rem max(.45rem,env(safe-area-inset-bottom))!important}.guide-bottom button{min-height:44px!important}.workflow-choice,.review-details{margin:.75rem 0;padding:.8rem;border:1px solid var(--app-line);border-radius:16px;background:var(--app-surface-2)}.choice-row{display:flex;gap:.55rem;margin-top:.6rem;flex-wrap:wrap}.choice-row button{flex:1 1 150px}.field-help{font-size:.86rem;color:var(--app-muted);margin:.45rem 0}.review-details summary{cursor:pointer;font-weight:750}.review-details[open] summary{margin-bottom:.55rem}@media(max-width:600px){.native-appbar{left:0;right:0}.guided-mode section.card[data-guide-step].active-step{max-height:calc(100dvh - 148px)}.guide-dot{font-size:0!important;width:26px!important;padding:0!important;height:5px!important;min-height:5px!important;border:0!important}.guide-progress{justify-content:center;padding:.3rem!important}.choice-row{display:grid;grid-template-columns:1fr}.choice-row button{width:100%}}
 
-/* RC4.12 app shell correction */
+/* RC4.13 app shell correction */
 .guided-mode .legacy-app-intro{display:none!important}.advanced-mode .legacy-app-intro{display:block}.guided-mode{padding-top:3.25rem!important}.native-appbar{height:46px!important;min-height:46px!important}.native-appbar .appbar-title{line-height:1.05}.appbar-subtitle{display:inline}.build-badge{display:inline-block;margin-left:.4rem;padding:.08rem .35rem;border-radius:999px;background:var(--app-surface-2);color:var(--app-muted);font-size:.62rem;font-weight:800;vertical-align:1px}.guide-progress{margin:.05rem 0 .35rem!important}.guided-mode section.card[data-guide-step].active-step{max-height:calc(100dvh - 116px)!important;margin:.2rem 0!important}.guide-bottom{min-height:54px}.theme-control::before,.theme-control::after{content:none!important}@media(max-width:600px){.guided-mode section.card[data-guide-step].active-step{max-height:calc(100dvh - 108px)!important}.native-appbar{height:44px!important;min-height:44px!important}.guided-mode{padding-top:3.05rem!important}}
 
-/* RC4.12 dialog, viewport, and field guidance */
+/* RC4.13 dialog, viewport, and field guidance */
 #appSettings{position:relative;padding:1.15rem 1.15rem 1.3rem!important}#appSettings form>header{display:block;padding-right:3rem}#appSettings form>header h2{margin:.1rem 0 1rem}.settings-close{position:absolute!important;top:12px!important;right:12px!important;width:42px!important;height:42px!important;min-height:42px!important;padding:0!important;border-radius:50%!important;background:transparent!important;color:var(--app-text)!important;font-size:1.55rem!important;line-height:1!important}.settings-close:focus-visible{outline:3px solid color-mix(in srgb,var(--app-primary) 40%,transparent)}.scan-guidance{margin:.65rem 0;padding:.7rem;border:1px solid var(--app-line);border-radius:14px;background:var(--app-surface-2)}.scan-guidance summary{font-weight:750;cursor:pointer}.scan-guidance dl{margin:.65rem 0 0}.scan-guidance dt{font-weight:750}.scan-guidance dd{margin:0 0 .6rem;color:var(--app-muted)}.guided-mode{padding-bottom:calc(68px + env(safe-area-inset-bottom))!important}.guided-mode section.card[data-guide-step].active-step{max-height:none!important;height:calc(100dvh - 116px)!important;overflow-y:auto!important;padding-bottom:5.25rem!important;scroll-padding-bottom:6rem!important}.guide-bottom{padding-bottom:max(.55rem,env(safe-area-inset-bottom))!important}.field-help{line-height:1.35}.workflow-choice button{touch-action:manipulation}@media(max-width:600px){.guided-mode section.card[data-guide-step].active-step{height:calc(100dvh - 108px)!important;padding-bottom:5.5rem!important}#appSettings{max-height:calc(100dvh - 24px);overflow:auto}}
 
-/* RC4.12 bottom navigation clearance */
+/* RC4.13 bottom navigation clearance */
 :root{--guide-nav-height:76px}.guided-mode{padding-bottom:var(--guide-nav-height)!important}.guided-mode section.card[data-guide-step].active-step{box-sizing:border-box!important;height:calc(100dvh - 92px)!important;max-height:calc(100dvh - 92px)!important;padding-bottom:calc(var(--guide-nav-height) + 6rem)!important;scroll-padding-bottom:calc(var(--guide-nav-height) + 6rem)!important;overflow-y:auto!important}.guided-mode section.card[data-guide-step].active-step::after{content:"";display:block;height:calc(var(--guide-nav-height) + 2rem);flex:0 0 auto}.guide-bottom{min-height:var(--guide-nav-height)!important;box-sizing:border-box!important;z-index:150!important}#openScanFilePicker{margin-top:.6rem;width:100%}@media(max-width:600px){:root{--guide-nav-height:72px}.guided-mode section.card[data-guide-step].active-step{height:calc(100dvh - 84px)!important;max-height:calc(100dvh - 84px)!important;padding-bottom:calc(var(--guide-nav-height) + 7rem)!important;scroll-padding-bottom:calc(var(--guide-nav-height) + 7rem)!important}}
 
-/* RC4.12 deployment progress and meaningful thickness controls */
+/* RC4.13 deployment progress and meaningful thickness controls */
 .deployment-steps{display:flex;flex-direction:column}.deploy-step{order:10;transition:background .18s,border-color .18s}.deploy-step.current{order:0;background:var(--app-surface-2);border:1px solid var(--app-primary);border-radius:12px;padding:.7rem}.deploy-step.pending{order:5}.deploy-step.complete{order:20;opacity:.72}.deploy-step.failed{order:0;border-color:var(--app-danger);background:color-mix(in srgb,var(--app-danger) 10%,var(--app-surface));border-radius:12px;padding:.7rem}.native-test-actions{display:flex;flex-wrap:wrap;gap:.6rem;margin:1rem 0 .65rem}.native-test-actions a{flex:1 1 150px;text-align:center}.thickness-scale-note{font-size:.82rem;color:var(--app-muted);margin:.35rem 0 0}
 
-/* RC4.12 clear deployment flow and discrete thickness */
+/* RC4.13 clear deployment flow and discrete thickness */
 .deployment-steps{display:flex;flex-direction:column}.deploy-step{order:10}.deploy-step.current{order:0;background:var(--app-surface-2);border:1px solid var(--app-primary);border-radius:12px;padding:.7rem}.deploy-step.pending{order:5}.deploy-step.complete{order:20;opacity:.72}.deploy-step.failed{order:0;border:1px solid var(--app-danger);border-radius:12px;padding:.7rem}.native-test-actions{display:flex;gap:.6rem;flex-wrap:wrap;margin:.65rem 0}.native-test-actions a{flex:1 1 140px;text-align:center}.thickness-explanation{font-size:.84rem;color:var(--app-muted);margin:.35rem 0}
 
-/* RC4.12 deployment activity and validation level labels */
+/* RC4.13 deployment activity and validation level labels */
 .deployment-consent-after-inspect{margin:.65rem 0!important;padding:.65rem .75rem;border:1px solid var(--app-line);border-radius:12px;background:var(--app-surface-2)}.deploy-mark.working{font-size:0!important;width:18px;height:18px;border:2px solid var(--app-line);border-top-color:var(--app-primary);border-radius:50%;display:inline-block;animation:deploy-spin .8s linear infinite}.deploy-step.current{box-shadow:0 0 0 2px color-mix(in srgb,var(--app-primary) 18%,transparent)}@keyframes deploy-spin{to{transform:rotate(360deg)}}@media(prefers-reduced-motion:reduce){.deploy-mark.working{animation:none;border-color:var(--app-primary)}}
 
-/* RC4.12 task-row activity indicator */
+/* RC4.13 task-row activity indicator */
 .deploy-step.current .deploy-mark:not(.success):not(.error){position:relative!important;display:inline-block!important;width:18px!important;height:18px!important;min-width:18px!important;font-size:0!important;color:transparent!important;border:2px solid var(--app-line)!important;border-top-color:var(--app-primary)!important;border-radius:50%!important;animation:deploy-task-spin .8s linear infinite!important;box-sizing:border-box!important}
 .deploy-step.current .deploy-mark:not(.success):not(.error)::before{content:""!important}
 @keyframes deploy-task-spin{to{transform:rotate(360deg)}}
 @media(prefers-reduced-motion:reduce){.deploy-step.current .deploy-mark:not(.success):not(.error){animation:none!important;border-color:var(--app-primary)!important;border-right-color:transparent!important}}
 
-/* RC4.12 full-screen camera and scan preparation */
+/* RC4.13 full-screen camera and scan preparation */
 .scan-prep-panel{margin:.8rem 0;padding:.85rem;border:1px solid var(--app-line);border-radius:16px;background:var(--app-surface-2)}body.camera-workspace{overflow:hidden!important;padding:0!important}body.camera-workspace .native-appbar,body.camera-workspace .guide-progress,body.camera-workspace .guide-bottom{display:none!important}body.camera-workspace section.card[data-guide-step="2"]{display:block!important;position:fixed!important;z-index:200;inset:0!important;margin:0!important;max-width:none!important;width:100%!important;height:100dvh!important;max-height:none!important;border-radius:0!important;background:#05080b!important;color:#fff!important;padding:.65rem!important;overflow:auto!important}body.camera-workspace section.card[data-guide-step="2"]>h2,body.camera-workspace .workflow-choice,body.camera-workspace .scan-guidance{display:none!important}body.camera-workspace #video{display:block!important;width:100%;max-height:58dvh;object-fit:contain;background:#000;border-radius:14px}body.camera-workspace .field-help,body.camera-workspace .compact-note{color:#d8e1e8!important}body.camera-workspace input{background:#15202a!important;color:#fff!important}
 
-/* RC4.12 validation pattern guidance */
+/* RC4.13 validation pattern guidance */
 .pattern-guidance{font-size:.84rem;color:var(--app-muted);margin:.35rem 0}.validation-note{padding:.65rem .75rem;border-radius:12px;background:var(--app-surface-2);border:1px solid var(--app-line)}
 
-/* RC4.12 beta safety notice */
+/* RC4.13 beta safety notice */
 .beta-warning{margin:.75rem 0;padding:.85rem 1rem;border:1px solid var(--app-warning);border-radius:16px;background:color-mix(in srgb,var(--app-warning) 12%,var(--app-surface));color:var(--app-text)}.beta-warning p{margin:.35rem 0 0}.beta-warning strong{color:var(--app-warning)}
 
-/* RC4.12 app website link */
+/* RC4.13 app website link */
 .app-home-link{display:inline-flex;align-items:center;justify-content:center;width:42px;height:42px;border:1px solid var(--app-line);border-radius:50%;background:var(--app-surface);text-decoration:none}.app-home-link img{display:block;width:30px;height:30px}.app-home-link:focus-visible{outline:3px solid color-mix(in srgb,var(--app-primary) 40%,transparent);outline-offset:2px}
 
 .inference-notice{margin:1rem 0;border-left-color:#d97706;background:#fff7ed}.inference-notice strong{color:#9a3412}[data-theme="dark"] .inference-notice{background:#2b1d0e}.inference-notice[hidden]{display:none!important}
 
 .inference-controls{margin:.75rem 0}.inference-controls .field{max-width:760px}
+
+.spiral-seam-note{font-size:.875rem;color:var(--app-muted)}
 </style>
 <link href="/assets/logo.svg" rel="icon" type="image/svg+xml"/><link href="/assets/logo.svg" rel="shortcut icon" type="image/svg+xml"/><link href="/assets/logo.svg" rel="apple-touch-icon"/></head>
 <body class="guided-mode">
 <header class="legacy-app-intro"><h1>SparkleMap</h1><p class="subtitle">Guided mobile workflow with automatic map-size recommendations</p></header>
-<header class="native-appbar"><div><div class="appbar-title">SparkleMap</div><div class="appbar-subtitle" id="guideStepLabel">Session</div><span class="build-badge" id="appBuildBadge">RC4.12</span></div><div class="appbar-actions"><a aria-label="Return to the SparkleMap website" class="app-home-link" href="/" id="appHomeLink" title="SparkleMap website"><img alt="" aria-hidden="true" src="/assets/logo.svg"/></a><button aria-label="Change color theme" class="icon-button" id="themeCycle" type="button">◐</button><button aria-label="Switch interface mode" class="icon-button" id="viewModeButton" type="button">⋮</button></div></header><nav aria-label="Workflow steps. Select a step to navigate." class="guide-progress" id="guideProgress"></nav><section class="card" data-guide-step="0"><h2>Session</h2><aside class="beta-warning" role="note"><strong>Public beta warning</strong><p>SparkleMap is beta software and can change WLED configuration, mapping files, presets, and active output state. Back up WLED configuration and presets before testing. You are responsible for verifying the recovery download and restoring your device if an operation is interrupted.</p></aside><p>Resume work on this device or move the complete mapping session between devices.</p><div class="session-actions"><button id="saveSession">Save session</button><button class="secondary" id="resumeSession">Resume previous session</button><button class="secondary" id="exportSession">Export session</button><label class="secondary" style="display:inline-flex;align-items:center;padding:.65rem 1rem;border-radius:8px;color:#fff;background:#536471;font-weight:650;cursor:pointer">Import session<input accept="application/json,.json" hidden="" id="importSession" type="file"/></label><button class="danger" id="startOver">Start over</button></div><p class="status" id="sessionStatus">No saved session loaded.</p><p class="compact-note">Camera video and captured frames are never stored. Saved sessions contain settings, centroids, generated map data, confirmations, and validation controls.</p></section><section class="card" data-guide-step="1"><h2>Connect and verify raw-scan readiness</h2><div class="row"><div class="field"><label for="workflowWledAddress">WLED IP address or hostname</label><input autocapitalize="none" autocomplete="off" id="workflowWledAddress" inputmode="url" placeholder="Example: 192.168.1.50" spellcheck="false"/></div><button id="workflowConnect">Connect</button></div><p class="status" id="workflowConnectionStatus">Not connected.</p><div class="scan-prep-panel"><strong>WLED reports the wrong physical count?</strong><p class="compact-note">Old 2D configuration can make WLED report logical canvas cells instead of the physical output count. SparkleMap can download a recovery package, remove active mapping files, switch WLED to ordinary 1D mode, and reboot before scanning.</p><button class="secondary" disabled="" id="prepareForScanning" type="button">Prepare WLED for scanning</button><p class="status" id="prepareScanStatus">Connect first. This action changes WLED configuration.</p></div><dl hidden="" id="workflowDeviceInfo"><dt>WLED version</dt><dd id="workflowVersion"></dd><dt>Configured physical LEDs</dt><dd id="workflowLedCount"></dd><dt>Scan requirement</dt><dd id="workflowRequirement"></dd></dl><div class="note"><strong>Before scanning:</strong> configure WLED as a raw 1D strip, remove or disable any active ledmap, disable 2D panel transformation, and ensure the configured LED count equals the complete installation being mapped.</div></section>
+<header class="native-appbar"><div><div class="appbar-title">SparkleMap</div><div class="appbar-subtitle" id="guideStepLabel">Session</div><span class="build-badge" id="appBuildBadge">RC4.13</span></div><div class="appbar-actions"><a aria-label="Return to the SparkleMap website" class="app-home-link" href="/" id="appHomeLink" title="SparkleMap website"><img alt="" aria-hidden="true" src="/assets/logo.svg"/></a><button aria-label="Change color theme" class="icon-button" id="themeCycle" type="button">◐</button><button aria-label="Switch interface mode" class="icon-button" id="viewModeButton" type="button">⋮</button></div></header><nav aria-label="Workflow steps. Select a step to navigate." class="guide-progress" id="guideProgress"></nav><section class="card" data-guide-step="0"><h2>Session</h2><aside class="beta-warning" role="note"><strong>Public beta warning</strong><p>SparkleMap is beta software and can change WLED configuration, mapping files, presets, and active output state. Back up WLED configuration and presets before testing. You are responsible for verifying the recovery download and restoring your device if an operation is interrupted.</p></aside><p>Resume work on this device or move the complete mapping session between devices.</p><div class="session-actions"><button id="saveSession">Save session</button><button class="secondary" id="resumeSession">Resume previous session</button><button class="secondary" id="exportSession">Export session</button><label class="secondary" style="display:inline-flex;align-items:center;padding:.65rem 1rem;border-radius:8px;color:#fff;background:#536471;font-weight:650;cursor:pointer">Import session<input accept="application/json,.json" hidden="" id="importSession" type="file"/></label><button class="danger" id="startOver">Start over</button></div><p class="status" id="sessionStatus">No saved session loaded.</p><p class="compact-note">Camera video and captured frames are never stored. Saved sessions contain settings, centroids, generated map data, confirmations, and validation controls.</p></section><section class="card" data-guide-step="1"><h2>Connect and verify raw-scan readiness</h2><div class="row"><div class="field"><label for="workflowWledAddress">WLED IP address or hostname</label><input autocapitalize="none" autocomplete="off" id="workflowWledAddress" inputmode="url" placeholder="Example: 192.168.1.50" spellcheck="false"/></div><button id="workflowConnect">Connect</button></div><p class="status" id="workflowConnectionStatus">Not connected.</p><div class="scan-prep-panel"><strong>WLED reports the wrong physical count?</strong><p class="compact-note">Old 2D configuration can make WLED report logical canvas cells instead of the physical output count. SparkleMap can download a recovery package, remove active mapping files, switch WLED to ordinary 1D mode, and reboot before scanning.</p><button class="secondary" disabled="" id="prepareForScanning" type="button">Prepare WLED for scanning</button><p class="status" id="prepareScanStatus">Connect first. This action changes WLED configuration.</p></div><dl hidden="" id="workflowDeviceInfo"><dt>WLED version</dt><dd id="workflowVersion"></dd><dt>Configured physical LEDs</dt><dd id="workflowLedCount"></dd><dt>Scan requirement</dt><dd id="workflowRequirement"></dd></dl><div class="note"><strong>Before scanning:</strong> configure WLED as a raw 1D strip, remove or disable any active ledmap, disable 2D panel transformation, and ensure the configured LED count equals the complete installation being mapped.</div></section>
 <section class="card" data-guide-step="2"><h2>Scan raw physical indices</h2><div class="workflow-choice"><strong>How would you like to continue?</strong><div class="choice-row"><button id="chooseNewScan" type="button">Scan with camera</button><button class="secondary" id="chooseImportScan" type="button">Import an existing scan</button></div><p class="compact-note">Choose Import if a previous SparkleMap scan JSON is already available. No camera access is required.</p></div><details class="scan-guidance"><summary>Camera scan settings guide</summary><dl><dt>Start / End index</dt><dd>The inclusive physical LED range. For 256 LEDs use 0 through 255.</dd><dt>Green threshold</dt><dd>Controls how strongly green a camera region must be before SparkleMap accepts it. Raise the value to reject reflections; lower it if real LEDs are missed.</dd><dt>Brightness</dt><dd>Use the lowest value that produces one clear camera spot. Excess brightness can cause bloom and false detections.</dd></dl></details><div class="row"><button id="startCamera">Start rear camera</button><button class="secondary" disabled="" id="stopCamera">Stop camera</button></div><p class="status" id="cameraStatus">Camera not started.</p><video autoplay="" hidden="" id="video" muted="" playsinline="" style="display:block;width:100%;max-height:55vh;margin-top:1rem;border-radius:10px;background:#111;object-fit:contain"></video><div class="row"><div class="field"><label for="scanStart">Start index</label><input id="scanStart" min="0" type="number" value="0"/></div><div class="field"><label for="scanEnd">End index</label><input id="scanEnd" min="0" type="number" value="63"/></div><div class="field"><label for="scanThreshold">Green threshold</label><input id="scanThreshold" max="255" min="1" type="number" value="40"/></div><div class="field"><label for="scanBrightness">Brightness</label><input id="scanBrightness" max="255" min="1" type="number" value="32"/><p class="field-help">LED output used during detection. Start near 128. Lower it for bloom or reflections; raise it when the camera cannot isolate the active LED.</p></div></div><div class="row"><button disabled="" id="runScan">Run complete physical scan</button><button class="danger" disabled="" id="cancelScan">Cancel scan and restore</button><button class="secondary" disabled="" id="exportScan">Export raw scan JSON</button></div><progress id="scanProgress" max="100" style="width:100%;height:1.4rem;margin-top:1rem" value="0"></progress><p class="status" id="scanStatus">Connect to WLED and start the camera.</p><dl hidden="" id="scanSummary"><dt>Progress</dt><dd id="scanProgressText"></dd><dt>Initial high confidence</dt><dd id="scanInitialHigh"></dd><dt>Retried</dt><dd id="scanRetried"></dd><dt>Final high confidence</dt><dd id="scanFinalHigh"></dd><dt>Unresolved</dt><dd id="scanUnresolved"></dd><dt>Duration</dt><dd id="scanDuration"></dd><dt>Restoration</dt><dd id="scanRestoration"></dd></dl></section>
 <section class="card" data-guide-step="3"><h2>Import or use raw physical scan</h2><div class="note">Import a SparkleMap scan captured while WLED was configured as a raw 1D strip with no active map or 2D transformation.</div><div class="row"><div class="field"><label for="scanFile">SparkleMap scan JSON</label><input accept="application/json,.json" id="scanFile" type="file"/><button class="secondary" id="openScanFilePicker" type="button">Choose scan JSON</button></div></div><p class="status" id="importStatus">No scan imported.</p><dl hidden="" id="scanInfo"><dt>Build</dt><dd id="scanBuild"></dd><dt>Physical detections</dt><dd id="scanCount"></dd><dt>High confidence</dt><dd id="scanHigh"></dd><dt>Coordinate bounds</dt><dd id="scanBounds"></dd><dt>Inferred positions</dt><dd id="scanInference">0</dd></dl><details class="review-details"><summary>Detection quality details and troubleshooting</summary><p>SparkleMap checks detections automatically. Open this only if generation is blocked, pixels are missing, or the camera result needs diagnosis.</p><p>Optical confidence is advisory. Geometric collisions require review before deployment.</p><dl><dt>Non-high-confidence detections</dt><dd id="reviewUnresolved">No scan loaded.</dd><dt>Centroid collisions below 0.5 px</dt><dd id="reviewCollisions">No scan loaded.</dd></dl><div class="review-list" id="reviewDetails">Import or complete a scan to review detection quality.</div></details></section>
-<section class="card" data-guide-step="4"><h2>Generate logical map</h2><div class="recommendation-card"><div><span class="material-symbol">✦</span><strong>Suggested logical map size</strong></div><p id="sizeRecommendationText">Import or complete a scan to calculate recommendations.</p><div class="chip-row" id="sizeRecommendationActions"></div><details><summary>How recommendations are chosen</summary><p>Regular-grid candidates are factor pairs scored against the detected camera aspect ratio. Sparse candidates provide compact, recommended, and detailed densities while preserving the detected shape ratio. SparkleMap rejects candidates with fewer logical cells than detected LEDs.</p></details></div><div class="note inference-notice" hidden="" id="inferenceNotice"><strong>Experimental hidden-pixel inference</strong> SparkleMap estimated LEDs not visible to the camera. Wrapped-object mode keeps measured front-facing pixels in the center and divides hidden strand sections between the left and right map edges. Validate effects carefully.</div><div class="row inference-controls"><div class="field"><label for="inferenceMode">Hidden-pixel inference</label><select id="inferenceMode"><option selected="" value="wrapped">Wrapped object: split hidden sections at map edges (Recommended)</option><option value="bridge">Bridge hidden sections through the camera view</option><option value="none">Do not infer missing positions</option></select><p class="field-help" id="inferenceModeHelp">Wrapped-object mode treats the left and right map edges as an estimated seam on the back of the object. Directly detected front-facing pixels remain centered.</p></div></div><div class="row"><div class="field"><label for="layoutMode">Layout mode</label><select id="layoutMode"><option value="regular">Complete rectangular grid</option><option selected="" value="sparse">Sparse surface with empty cells</option></select><p class="field-help" id="layoutModeHelp"><strong>Recommended automatically.</strong> Complete rectangular grid is for matrices with every cell occupied. Sparse surface is for trees, outlines, props, and random 1D-string placement with empty logical cells.</p></div><div class="field"><label for="width">Logical width</label><input id="width" max="1024" min="1" type="number" value="24"/></div><div class="field"><label for="height">Logical height</label><input id="height" max="1024" min="1" type="number" value="16"/></div><div class="field"><label for="rotation">Rotation</label><select id="rotation"><option value="0">0 degrees</option><option value="90">90 degrees clockwise</option><option value="180">180 degrees</option><option value="270">270 degrees clockwise</option></select></div><div class="field"><label><input id="mirrorX" type="checkbox"/> Mirror horizontally</label><label><input id="mirrorY" type="checkbox"/> Mirror vertically</label></div></div><div class="row"><button disabled="" id="generate">Generate map</button><button class="secondary" disabled="" id="download">Download ledmap.json</button></div><p class="status" id="generateStatus">Import a scan first.</p><dl hidden="" id="mapInfo"><dt>Map dimensions</dt><dd id="mapDimensions"></dd><dt>Assigned indices</dt><dd id="assigned"></dd><dt>Missing physical indices</dt><dd id="missing"></dd><dt>Duplicate physical indices</dt><dd id="duplicates"></dd><dt>Row populations</dt><dd id="rowCounts"></dd><dt>Empty logical cells</dt><dd id="emptyCells"></dd><dt>Maximum assignment error</dt><dd id="assignmentError"></dd><dt>Geometry correction</dt><dd id="geometry"></dd><dt>Inferred physical positions</dt><dd id="mapInferred">0</dd><dt>Validation</dt><dd id="validation"></dd></dl><div class="grid"><figure hidden="" id="cameraFigure"><figcaption>Camera-coordinate assignment</figcaption><canvas height="480" id="cameraCanvas" width="720"></canvas></figure><figure hidden="" id="logicalFigure"><figcaption>Generated logical map</figcaption><canvas height="420" id="logicalCanvas" width="720"></canvas></figure></div></section>
+<section class="card" data-guide-step="4"><h2>Generate logical map</h2><div class="recommendation-card"><div><span class="material-symbol">✦</span><strong>Suggested logical map size</strong></div><p id="sizeRecommendationText">Import or complete a scan to calculate recommendations.</p><div class="chip-row" id="sizeRecommendationActions"></div><details><summary>How recommendations are chosen</summary><p>Regular-grid candidates are factor pairs scored against the detected camera aspect ratio. Sparse candidates provide compact, recommended, and detailed densities while preserving the detected shape ratio. SparkleMap rejects candidates with fewer logical cells than detected LEDs.</p></details></div><div class="note inference-notice" hidden="" id="inferenceNotice"><strong>Experimental hidden-pixel inference</strong> Spiral mode prioritizes complete coverage and continuous strand flow. Measured front-facing passes remain central while hidden rear passes wrap through the logical edges. Hidden-surface geometry remains approximate.</div><div class="row inference-controls"><div class="field"><label for="inferenceMode">Hidden-pixel inference</label><select id="inferenceMode"><option selected="" value="spiral">Spiral surface unwrap (Recommended for wrapped strands)</option><option value="wrapped">Wrapped object: split hidden sections at map edges</option><option value="bridge">Bridge hidden sections through the camera view</option><option value="none">Do not infer missing positions</option></select><p class="field-help" id="inferenceModeHelp">Spiral unwrap detects repeated visible passes, estimates the strand turn length, and places hidden rear sections directly in logical space. The left and right map edges form the rear seam.</p></div></div><div class="row"><div class="field"><label for="layoutMode">Layout mode</label><select id="layoutMode"><option value="regular">Complete rectangular grid</option><option selected="" value="sparse">Sparse surface with empty cells</option></select><p class="field-help" id="layoutModeHelp"><strong>Recommended automatically.</strong> Complete rectangular grid is for matrices with every cell occupied. Sparse surface is for trees, outlines, props, and random 1D-string placement with empty logical cells.</p></div><div class="field"><label for="width">Logical width</label><input id="width" max="1024" min="1" type="number" value="24"/></div><div class="field"><label for="height">Logical height</label><input id="height" max="1024" min="1" type="number" value="16"/></div><div class="field"><label for="rotation">Rotation</label><select id="rotation"><option value="0">0 degrees</option><option value="90">90 degrees clockwise</option><option value="180">180 degrees</option><option value="270">270 degrees clockwise</option></select></div><div class="field"><label><input id="mirrorX" type="checkbox"/> Mirror horizontally</label><label><input id="mirrorY" type="checkbox"/> Mirror vertically</label></div></div><div class="row"><button disabled="" id="generate">Generate map</button><button class="secondary" disabled="" id="download">Download ledmap.json</button></div><p class="status" id="generateStatus">Import a scan first.</p><dl hidden="" id="mapInfo"><dt>Map dimensions</dt><dd id="mapDimensions"></dd><dt>Assigned indices</dt><dd id="assigned"></dd><dt>Missing physical indices</dt><dd id="missing"></dd><dt>Duplicate physical indices</dt><dd id="duplicates"></dd><dt>Row populations</dt><dd id="rowCounts"></dd><dt>Empty logical cells</dt><dd id="emptyCells"></dd><dt>Maximum assignment error</dt><dd id="assignmentError"></dd><dt>Geometry correction</dt><dd id="geometry"></dd><dt>Inferred physical positions</dt><dd id="mapInferred">0</dd><dt>Validation</dt><dd id="validation"></dd></dl><div class="grid"><figure hidden="" id="cameraFigure"><figcaption>Camera-coordinate assignment</figcaption><canvas height="480" id="cameraCanvas" width="720"></canvas></figure><figure hidden="" id="logicalFigure"><figcaption>Generated logical map</figcaption><canvas height="420" id="logicalCanvas" width="720"></canvas></figure></div></section>
 <section class="card" data-guide-step="5"><h2>Prepare and install map on WLED</h2><p>SparkleMap can back up WLED, remove stale maps, prepare ordinary 1D Strip mode, install <code>ledmap.json</code>, reboot, and verify the result.</p><div class="deploy-summary" id="deploymentInstructions"><p>Generate a map to populate installation values.</p></div><div class="note"><strong>Safety:</strong> A recovery package is downloaded before configuration changes. Keep it until WLED-native validation passes.</div><div class="deploy-actions"><button disabled="" id="inspectDeployment">Inspect deployment</button><label class="checkline deployment-consent-after-inspect" style="margin-top:1rem"><input id="deploymentConsent" type="checkbox"/><span>I understand SparkleMap will change WLED configuration, remove existing mapping files, reboot WLED twice, and install the generated map.</span></label><button disabled="" id="prepareAndInstall">Back up, prepare, and install</button><button class="secondary" disabled="" id="downloadRecovery">Download recovery package</button><a aria-disabled="true" class="wled-link" href="#" id="openWled2d" rel="noopener noreferrer" target="_blank">Open WLED 2D Configuration</a><a aria-disabled="true" class="wled-link" href="#" id="openWledEdit" rel="noopener noreferrer" target="_blank">Open WLED File Editor</a></div><p class="status" id="deploymentStatus">Generate a map and connect to WLED.</p><div class="deployment-steps" id="deploymentSteps"><div class="deploy-step" data-deploy-step="1"><span class="deploy-mark" id="dm1">○</span><span>Inspect WLED, map dimensions, and physical LED range</span><span id="dr1">Not run</span></div><div class="deploy-step" data-deploy-step="2"><span class="deploy-mark" id="dm2">○</span><span>Create and download recovery package</span><span id="dr2">Not run</span></div><div class="deploy-step" data-deploy-step="3"><span class="deploy-mark" id="dm3">○</span><span>Remove <code>ledmap.json</code> and <code>2d-gaps.json</code></span><span id="dr3">Not run</span></div><div class="deploy-step" data-deploy-step="4"><span class="deploy-mark" id="dm4">○</span><span>Configure WLED as ordinary 1D Strip</span><span id="dr4">Not run</span></div><div class="deploy-step" data-deploy-step="5"><span class="deploy-mark" id="dm5">○</span><span>Reboot and verify zero panels and no active map files</span><span id="dr5">Not run</span></div><div class="deploy-step" data-deploy-step="6"><span class="deploy-mark" id="dm6">○</span><span>Upload generated map as <code>ledmap.json</code> and compare exact contents</span><span id="dr6">Not run</span></div><div class="deploy-step" data-deploy-step="7"><span class="deploy-mark" id="dm7">○</span><span>Reboot and verify matrix dimensions, physical count, and map ID 0</span><span id="dr7">Not run</span></div></div><div class="native-test-actions"></div><div class="native-gate" id="nativeGate">WLED-native validation is not complete. SparkleMap already completed the deployment reboot. Run PixelForge or another native 2D effect now.</div><div class="native-test-actions"><a aria-disabled="true" class="wled-link" href="#" id="openWledHome" rel="noopener noreferrer" target="_blank">Open WLED home</a><a aria-disabled="true" class="wled-link" href="#" id="openPixelForge" rel="noopener noreferrer" target="_blank">Open PixelForge</a></div><label class="checkline" id="nativeValidationTarget" style="margin-top:1rem"><input disabled="" id="nativeValidationConfirmed" type="checkbox"/><span>I confirmed a WLED-native 2D pattern maps correctly after SparkleMap completed deployment.</span></label><p class="compact-note">Optional final regression: power-cycle WLED later and repeat the native pattern to confirm persistence.</p><details><summary>Manual installation fallback</summary><ol><li>Delete <code>ledmap.json</code> and <code>2d-gaps.json</code> under WLED <code>/edit</code>.</li><li>Set WLED 2D Configuration to <strong>1D Strip</strong>, save, and reboot.</li><li>Upload the generated file directly under <code>/edit</code> as <code>ledmap.json</code>.</li><li>Reboot and confirm WLED reports the generated width and height.</li><li>Run a WLED-native 2D validation pattern.</li></ol></details></section>
 <section class="card" data-guide-step="6"><h2>Map validation</h2><div class="validation-mode" id="validationModeSummary"><strong>Validation mode: Generated map against raw physical outputs</strong><span>SparkleMap translates logical cells through the generated map and sends raw physical indices. Use this only while WLED is in raw 1D mode and ledmap.json is absent.</span></div><div class="row"><div class="field"><label for="validationMode">Validation addressing mode</label><select id="validationMode"><option value="physical">Generated map against raw physical outputs</option><option value="installed">Installed WLED map using logical outputs</option></select></div></div><p class="compact-note">Raw physical mode sends translated physical indexes and is valid only before ledmap.json is installed. Installed-map mode sends logical indexes and is required after deployment.</p><div class="row"><div class="field"><label for="wledAddress">WLED IP address or hostname</label><input autocapitalize="none" autocomplete="off" id="wledAddress" inputmode="url" placeholder="Example: 192.168.1.50" spellcheck="false"/></div><button id="connectWled">Connect and save state</button></div><p class="status" id="wledStatus">No connection attempted.</p><div class="row"><div class="field"><label for="patternType">Validation pattern</label><select id="patternType"><option value="line">Static line</option><option value="center">Center marker</option><option value="hdivider">Horizontal divider</option><option value="vdivider">Vertical divider</option><option value="cross">Center cross</option><option value="circle">Circle</option><option value="square">Square</option><option value="mappededge">Mapped shape boundary</option><option value="outline">Logical canvas outline</option><option value="all">All mapped pixels</option></select><p class="pattern-guidance">Center marker always selects the nearest mapped LEDs, even when the geometric center is empty. Mapped shape boundary selects the outermost available LEDs rather than the empty logical-canvas edge.</p></div><div class="field"><label class="checkline"><input checked="" id="livePreview" type="checkbox"/> <span>Live preview</span></label></div></div><div class="row"><div class="field"><label for="thicknessUnit">Thickness units</label><select id="thicknessUnit"><option selected="" value="relative">Relative to map size</option><option value="cells">Logical cells</option></select></div><div class="field"><label for="centerX">Center X: <span class="range-value" id="centerXValue">50%</span></label><input id="centerX" max="100" min="0" type="range" value="50"/></div><div class="field"><label for="centerY">Center Y: <span class="range-value" id="centerYValue">50%</span></label><input id="centerY" max="100" min="0" type="range" value="50"/></div></div><div class="row"><div class="field"><label for="lineThickness">Thickness: <span class="range-value" id="thicknessValue">5%</span></label><input id="lineThickness" max="8" min="1" step="1" type="range" value="1"/></div><div class="field"><label for="lineRotation">Rotation: <span class="range-value" id="rotationValue">0°</span></label><input id="lineRotation" max="180" min="-180" type="range" value="0"/></div><div class="field"><label for="linePosition">Position: <span class="range-value" id="positionValue">0%</span></label><input id="linePosition" max="100" min="-100" type="range" value="0"/></div><div class="field" id="patternSizeField"><label for="patternSize">Pattern size: <span class="range-value" id="sizeValue">50%</span></label><input id="patternSize" max="100" min="5" type="range" value="50"/></div><div class="field"><label for="lineColor">Line color</label><input id="lineColor" type="color" value="#00ff00"/></div></div><div class="row"><button disabled="" id="sendLine">Send static line</button><button class="secondary" disabled="" id="clearLine">Clear mapped LEDs</button><button class="danger" disabled="" id="restoreWled">Restore saved WLED state</button></div><div class="row"><button class="quick" disabled="" id="horizontalLine">Horizontal 0°</button><button class="quick" disabled="" id="diagonalLine">Diagonal 45°</button><button class="quick" disabled="" id="verticalLine">Vertical 90°</button></div><p class="status" id="validatorStatus">Generate a map and connect to WLED.</p><label class="checkline"><input id="physicalValidationConfirmed" type="checkbox"/> <span>I confirmed the physical pattern matches the logical preview.</span></label><div class="grid"><figure hidden="" id="lineFigure"><figcaption>Logical line preview</figcaption><canvas height="420" id="lineCanvas" width="720"></canvas></figure><figure><figcaption>Validation checklist</figcaption><ul><li>Green physical LEDs must match green preview cells containing white dots.</li><li>0° moves top-to-bottom as position changes.</li><li>90° moves left-to-right as position changes.</li><li>45° verifies diagonal intersections.</li><li>Increasing thickness selects nearby mapped cells.</li><li>Unconfigured physical pixels must remain off.</li></ul></figure></div></section>
 <section class="card" data-guide-step="7"><h2>Diagnostics</h2><dl><dt>Build</dt><dd id="build"></dd><dt>Algorithm</dt><dd>Regular: skew-corrected exact rows. Sparse: unmodified camera geometry, aspect-preserving fit, nearest-free logical-cell assignment.</dd></dl><div class="row"><button class="secondary" id="copyLog">Copy diagnostic log</button><button class="secondary" id="clearLog">Clear log</button></div><pre id="log"></pre></section>
 <script>"use strict";
-const BUILD = "0.5.0-beta.1-rc4.12.1",
+const BUILD = "0.5.0-beta.1-rc4.13.1",
   $ = (id) => document.getElementById(id),
   e = {
     sessionStatus: $("sessionStatus"),
@@ -379,8 +381,10 @@ function inferWrappedPoints(data, detected) {
     return { points: detected, inferred: [], missing: [], mode: "wrapped" };
   const bounds = detected.reduce(
       (b, p) => ({
-        minX: Math.min(b.minX, p.x), maxX: Math.max(b.maxX, p.x),
-        minY: Math.min(b.minY, p.y), maxY: Math.max(b.maxY, p.y),
+        minX: Math.min(b.minX, p.x),
+        maxX: Math.max(b.maxX, p.x),
+        minY: Math.min(b.minY, p.y),
+        maxY: Math.max(b.maxY, p.y),
       }),
       { minX: Infinity, maxX: -Infinity, minY: Infinity, maxY: -Infinity },
     ),
@@ -390,8 +394,12 @@ function inferWrappedPoints(data, detected) {
     rightEdge = bounds.maxX + margin,
     visibleLeft = bounds.minX,
     visibleRight = bounds.maxX,
-    circular = data?.scan?.completeCoverage === true && expected === data?.device?.ledCount,
-    missing = Array.from({ length: expected }, (_, i) => start + i).filter((i) => !byIndex.has(i)),
+    circular =
+      data?.scan?.completeCoverage === true &&
+      expected === data?.device?.ledCount,
+    missing = Array.from({ length: expected }, (_, i) => start + i).filter(
+      (i) => !byIndex.has(i),
+    ),
     inferred = [];
   const advance = (index) => (index === end ? start : index + 1),
     retreat = (index) => (index === start ? end : index - 1),
@@ -406,9 +414,12 @@ function inferWrappedPoints(data, detected) {
     };
   const processed = new Set();
   for (const missingIndex of missing) {
-    let beforeIndex = retreat(missingIndex), guard = 0;
-    while (!byIndex.has(beforeIndex) && guard++ < expected) beforeIndex = retreat(beforeIndex);
-    const before = byIndex.get(beforeIndex), after = nextDetected(missingIndex);
+    let beforeIndex = retreat(missingIndex),
+      guard = 0;
+    while (!byIndex.has(beforeIndex) && guard++ < expected)
+      beforeIndex = retreat(beforeIndex);
+    const before = byIndex.get(beforeIndex),
+      after = nextDetected(missingIndex);
     if (!before || !after || before.index === after.index) continue;
     const key = `${before.index}:${after.index}`;
     if (processed.has(key)) continue;
@@ -432,42 +443,71 @@ function inferWrappedPoints(data, detected) {
       if (offset < firstCount) {
         const t = (offset + 1) / firstCount;
         side = firstSide;
-        x = side === "left"
-          ? before.x + (leftEdge - before.x) * t
-          : before.x + (rightEdge - before.x) * t;
+        x =
+          side === "left"
+            ? before.x + (leftEdge - before.x) * t
+            : before.x + (rightEdge - before.x) * t;
       } else {
         const j = offset - firstCount,
           t = secondCount <= 1 ? 1 : j / (secondCount - 1);
         side = secondSide;
-        x = side === "left"
-          ? leftEdge + (after.x - leftEdge) * t
-          : rightEdge + (after.x - rightEdge) * t;
+        x =
+          side === "left"
+            ? leftEdge + (after.x - leftEdge) * t
+            : rightEdge + (after.x - rightEdge) * t;
       }
       const point = {
-        index: physicalIndex, x, y, confidence: "inferred", inferred: true,
+        index: physicalIndex,
+        x,
+        y,
+        confidence: "inferred",
+        inferred: true,
         inferenceSide: side,
-        inference: { method: "wrapped-edge-split", before: before.index, after: after.index, runLength: run.length },
+        inference: {
+          method: "wrapped-edge-split",
+          before: before.index,
+          after: after.index,
+          runLength: run.length,
+        },
       };
-      inferred.push(point); byIndex.set(physicalIndex, point);
+      inferred.push(point);
+      byIndex.set(physicalIndex, point);
     });
   }
   return {
     points: [...detected, ...inferred].sort((a, b) => a.index - b.index),
     inferred,
-    missing: Array.from({ length: expected }, (_, i) => start + i).filter((i) => !byIndex.has(i)),
+    missing: Array.from({ length: expected }, (_, i) => start + i).filter(
+      (i) => !byIndex.has(i),
+    ),
     mode: "wrapped",
     seam: { leftEdge, rightEdge, visibleLeft, visibleRight },
   };
 }
 function inferMissingPoints(data, detected) {
-  const mode = document.getElementById("inferenceMode")?.value || "wrapped";
+  const mode = document.getElementById("inferenceMode")?.value || "spiral";
   if (mode === "none") {
-    const start = Number.isInteger(data?.scan?.start) ? data.scan.start : Math.min(...detected.map((p) => p.index)),
-      end = Number.isInteger(data?.scan?.end) ? data.scan.end : Math.max(...detected.map((p) => p.index)),
+    const start = Number.isInteger(data?.scan?.start)
+        ? data.scan.start
+        : Math.min(...detected.map((p) => p.index)),
+      end = Number.isInteger(data?.scan?.end)
+        ? data.scan.end
+        : Math.max(...detected.map((p) => p.index)),
       present = new Set(detected.map((p) => p.index));
-    return { points: detected, inferred: [], missing: Array.from({ length: end - start + 1 }, (_, i) => start + i).filter((i) => !present.has(i)), mode };
+    return {
+      points: detected,
+      inferred: [],
+      missing: Array.from(
+        { length: end - start + 1 },
+        (_, i) => start + i,
+      ).filter((i) => !present.has(i)),
+      mode,
+    };
   }
-  const result = mode === "bridge" ? inferBridgePoints(data, detected) : inferWrappedPoints(data, detected);
+  const result =
+    mode === "bridge"
+      ? inferBridgePoints(data, detected)
+      : inferWrappedPoints(data, detected);
   result.mode = mode;
   return result;
 }
@@ -496,10 +536,15 @@ function pointsFrom(data) {
     inferred: result.inferred.length,
     missing: result.missing,
     inferredIndices: result.inferred.map((p) => p.index),
-    mode: result.mode || "wrapped",
+    mode: result.mode || "spiral",
+    method: result.mode === "spiral" ? "logical-spiral-unwrap" : result.inferred[0]?.inference?.method || null,
     seam: result.seam || null,
-    leftInferred: result.inferred.filter((p) => p.inferenceSide === "left").map((p) => p.index),
-    rightInferred: result.inferred.filter((p) => p.inferenceSide === "right").map((p) => p.index),
+    leftInferred: result.inferred
+      .filter((p) => p.inferenceSide === "left")
+      .map((p) => p.index),
+    rightInferred: result.inferred
+      .filter((p) => p.inferenceSide === "right")
+      .map((p) => p.index),
   };
   return result.points;
 }
@@ -658,7 +703,12 @@ function drawCamera(points) {
   ctx.fillStyle = "#111";
   ctx.fillRect(0, 0, c.width, c.height);
   for (const p of points) {
-    ctx.fillStyle = p.inferenceSide === "right" ? "#9b5de5" : p.inferred ? "#ff9f1c" : "#ff4d55";
+    ctx.fillStyle =
+      p.inferenceSide === "right"
+        ? "#9b5de5"
+        : p.inferred
+          ? "#ff9f1c"
+          : "#ff4d55";
     ctx.beginPath();
     ctx.arc(pad + (p.x - b.x0) * s, pad + (p.y - b.y0) * s, 4, 0, Math.PI * 2);
     ctx.fill();
@@ -749,6 +799,7 @@ function sessionPayload() {
         }
       : null,
     settings: {
+      inferenceMode: document.getElementById("inferenceMode")?.value || "spiral",
       layoutMode: e.layoutMode.value,
       width: e.width.value,
       height: e.height.value,
@@ -783,6 +834,9 @@ function applySession(data) {
     e.workflowWledAddress.value = data.wledAddress;
     e.wledAddress.value = data.wledAddress;
   }
+  const s = data.settings || {};
+  const inferenceMode = document.getElementById("inferenceMode");
+  if (inferenceMode && s.inferenceMode) inferenceMode.value = s.inferenceMode;
   if (data.scanData) {
     scan = { data: data.scanData, points: pointsFrom(data.scanData) };
     rawScanResult = data.scanData;
@@ -794,7 +848,6 @@ function applySession(data) {
     );
     reviewScanQuality();
   }
-  const s = data.settings || {};
   for (const [el, key] of [
     [e.layoutMode, "layoutMode"],
     [e.width, "width"],
@@ -852,14 +905,102 @@ function exportSessionFile() {
   a.click();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
+function contiguousDetectionRuns(data) {
+  const start = Number.isInteger(data?.scan?.start) ? data.scan.start : 0,
+    end = Number.isInteger(data?.scan?.end) ? data.scan.end : (data?.detections?.length || 1) - 1,
+    detected = new Set((data?.detections || []).filter((d) => Number.isFinite(d.centroid?.x) && Number.isFinite(d.centroid?.y)).map((d) => d.index)),
+    runs = [];
+  let current = null;
+  for (let index = start; index <= end; index++) {
+    const kind = detected.has(index) ? "measured" : "hidden";
+    if (!current || current.kind !== kind) {
+      current = { kind, indices: [] };
+      runs.push(current);
+    }
+    current.indices.push(index);
+  }
+  return runs;
+}
+function medianNumber(values) {
+  if (!values.length) return 0;
+  const sorted = values.slice().sort((a, b) => a - b), middle = Math.floor(sorted.length / 2);
+  return sorted.length % 2 ? sorted[middle] : (sorted[middle - 1] + sorted[middle]) / 2;
+}
+function positiveModulo(value, divisor) {
+  return ((value % divisor) + divisor) % divisor;
+}
+function linearRegression(points, xKey, yKey) {
+  const n = points.length, sx = points.reduce((s, p) => s + p[xKey], 0), sy = points.reduce((s, p) => s + p[yKey], 0),
+    sxx = points.reduce((s, p) => s + p[xKey] * p[xKey], 0), sxy = points.reduce((s, p) => s + p[xKey] * p[yKey], 0),
+    denominator = n * sxx - sx * sx,
+    slope = Math.abs(denominator) < 1e-9 ? 0 : (n * sxy - sx * sy) / denominator;
+  return { slope, intercept: (sy - slope * sx) / Math.max(1, n) };
+}
+function assignSpiral(data, w, h) {
+  if (w * h < (data?.scan?.end - data?.scan?.start + 1))
+    throw Error(`The ${w} × ${h} grid has ${w * h} cells for the requested physical range.`);
+  const detected = (data?.detections || []).filter((d) => Number.isInteger(d.index) && Number.isFinite(d.centroid?.x) && Number.isFinite(d.centroid?.y)).map((d) => ({ index: d.index, x: d.centroid.x, y: d.centroid.y, inferred: false })),
+    runs = contiguousDetectionRuns(data), measuredRuns = runs.filter((r) => r.kind === "measured"), hiddenRuns = runs.filter((r) => r.kind === "hidden");
+  if (measuredRuns.length < 2) throw Error("Spiral unwrap requires at least two directly detected strand passes. Use Wrapped or Bridge inference for this scan.");
+  const runCenters = measuredRuns.map((r) => medianNumber(r.indices)),
+    centerDiffs = runCenters.slice(1).map((v, i) => v - runCenters[i]),
+    periodEstimate = Math.max(4, medianNumber(centerDiffs)),
+    xMin = Math.min(...detected.map((p) => p.x)), xMax = Math.max(...detected.map((p) => p.x)), xSpan = Math.max(1, xMax - xMin),
+    frontLeft = (w - 1) * 0.24, frontRight = (w - 1) * 0.76,
+    observedTargets = detected.map((p) => ({ ...p, targetX: frontLeft + ((p.x - xMin) / xSpan) * (frontRight - frontLeft) }));
+  let best = { error: Infinity, period: periodEstimate, offset: 0, direction: 1 };
+  for (let period = Math.max(4, periodEstimate * 0.82); period <= periodEstimate * 1.18; period += 0.1)
+    for (const direction of [-1, 1])
+      for (let offset = 0; offset < period; offset += 0.1) {
+        let error = 0;
+        for (const p of observedTargets) {
+          const predicted = positiveModulo(direction * (p.index - offset), period) / period * (w - 1);
+          error += (predicted - p.targetX) ** 2;
+        }
+        if (error < best.error) best = { error, period, offset, direction };
+      }
+  const regression = linearRegression(detected, "index", "y"), start = data.scan.start, end = data.scan.end,
+    predictedStart = regression.intercept + regression.slope * start, predictedEnd = regression.intercept + regression.slope * end,
+    predictedMin = Math.min(predictedStart, predictedEnd), predictedSpan = Math.max(1, Math.abs(predictedEnd - predictedStart)),
+    yMin = Math.min(...detected.map((p) => p.y)), yMax = Math.max(...detected.map((p) => p.y)), ySpan = Math.max(1, yMax - yMin),
+    detectedByIndex = new Map(detected.map((p) => [p.index, p])), targets = [];
+  for (let index = start; index <= end; index++) {
+    const measured = detectedByIndex.get(index), phaseX = positiveModulo(best.direction * (index - best.offset), best.period) / best.period * (w - 1),
+      predictedCameraY = regression.intercept + regression.slope * index,
+      predictedY = 1 + ((predictedCameraY - predictedMin) / predictedSpan) * Math.max(1, h - 3),
+      observedY = measured ? 1 + ((measured.y - yMin) / ySpan) * Math.max(1, h - 3) : predictedY,
+      targetY = measured ? predictedY * 0.72 + observedY * 0.28 : predictedY,
+      targetX = measured ? frontLeft + ((measured.x - xMin) / xSpan) * (frontRight - frontLeft) : phaseX;
+    targets.push({ index, tx: targetX, ty: targetY, inferred: !measured, confidence: measured ? "high" : "inferred", inferenceSide: !measured ? (phaseX < (w - 1) / 2 ? "left" : "right") : null });
+  }
+  const rows = Array.from({ length: h }, () => Array(w).fill(null)), available = [];
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) available.push({ x, y });
+  const ordered = targets.slice().sort((a, b) => Number(a.inferred) - Number(b.inferred) || a.index - b.index), errors = [];
+  for (const p of ordered) {
+    let bestCell = null, bestCost = Infinity;
+    for (const cell of available) {
+      const dx = cell.x - p.tx, dy = cell.y - p.ty,
+        edgeBias = p.inferred ? 0 : Math.max(0, frontLeft - cell.x) ** 2 + Math.max(0, cell.x - frontRight) ** 2,
+        cost = dx * dx + dy * dy * 2.4 + edgeBias * 0.25;
+      if (cost < bestCost) { bestCost = cost; bestCell = cell; }
+    }
+    if (!bestCell) throw Error("Spiral assignment ran out of logical cells.");
+    rows[bestCell.y][bestCell.x] = { ...p, x: bestCell.x, y: bestCell.y };
+    available.splice(available.indexOf(bestCell), 1); errors.push(Math.hypot(bestCell.x - p.tx, bestCell.y - p.ty));
+  }
+  return { rows, maxError: Math.max(...errors), meanError: errors.reduce((a, b) => a + b, 0) / errors.length,
+    spiral: { method: "logical-spiral-unwrap", period: best.period, direction: best.direction, measuredPasses: measuredRuns.length, hiddenRuns: hiddenRuns.length, frontColumns: [Math.round(frontLeft), Math.round(frontRight)] } };
+}
 function generate() {
   try {
     const w = parseInt(e.width.value, 10),
       h = parseInt(e.height.value, 10),
       mode = e.layoutMode.value;
     if (!scan) throw Error("Import a scan first.");
-    const base =
-        mode === "sparse"
+    const inference = scan.points.inferenceSummary || { detected: scan.points.length, inferred: 0, missing: [], mode: "none", method: null },
+      base = inference.mode === "spiral"
+        ? assignSpiral(scan.data, w, h)
+        : mode === "sparse"
           ? assignSparse(scan.points, w, h)
           : assignRegular(scan.points, w, h),
       rows = transform(
@@ -880,11 +1021,10 @@ function generate() {
         physical.length === scan.points.length &&
         unique.size === physical.length &&
         !missing.length;
-    const inference = scan.points.inferenceSummary || {
-      detected: scan.points.length,
-      inferred: 0,
-      missing: [],
-    };
+    if (base.spiral) {
+      inference.method = base.spiral.method;
+      inference.spiral = base.spiral;
+    }
     generated = { map, width: outW, height: outH, rows, inference };
     e.mapDimensions.textContent = `${outW} × ${outH}`;
     const mapInferred = document.getElementById("mapInferred");
@@ -939,6 +1079,12 @@ function generate() {
       detectedPositions: inference.detected,
       inferredPositions: inference.inferred,
       inferredIndices: inference.inferredIndices,
+      inferenceMode: inference.mode || "none",
+      inferenceMethod: inference.method || null,
+      inferredLeftEdge: inference.leftInferred?.length || 0,
+      inferredRightEdge: inference.rightInferred?.length || 0,
+      physicalCoverageComplete: valid,
+      spiral: inference.spiral || null,
       experimentalInference: inference.inferred > 0,
     });
     saveSessionLocal();
@@ -2769,7 +2915,7 @@ validatorAvailability();
 workflowReady();
 deploymentAvailability();
 e.build.textContent = BUILD;
-log("SparkleMap Beta RC4.12.1 loaded.", { build: BUILD });
+log("SparkleMap Beta RC4.13.1 loaded.", { build: BUILD });
 
 // RC3 native-style shell, global theme, and automatic size recommendations.
 const RC3_STEPS = [
@@ -2917,7 +3063,11 @@ function recommendLayoutAndSize(force = false) {
     auto = force || key !== recommendationScanKey;
   if (auto) {
     recommendationScanKey = key;
-    e.layoutMode.value = inference.inferred ? "sparse" : regularFit ? "regular" : "sparse";
+    e.layoutMode.value = inference.inferred
+      ? "sparse"
+      : regularFit
+        ? "regular"
+        : "sparse";
   }
   const mode = e.layoutMode.value;
   if (mode === "regular") {
@@ -3014,30 +3164,43 @@ window.addEventListener("DOMContentLoaded", () => {
     }
   };
   document.getElementById("sizeRecommendationActions").onclick = () => {};
-  
-document.getElementById("inferenceMode")?.addEventListener("change", () => {
-  if (!scan?.data) return;
-  try {
-    scan.points = pointsFrom(scan.data);
-    const inference = scan.points.inferenceSummary || { inferred: 0, inferredIndices: [], mode: "none" };
-    const scanInference = document.getElementById("scanInference");
-    if (scanInference) scanInference.textContent = inference.inferred ? `${inference.inferred} (${inference.inferredIndices.join(", ")})` : "0";
-    const inferenceNotice = document.getElementById("inferenceNotice");
-    if (inferenceNotice) inferenceNotice.hidden = !inference.inferred;
-    generated = null;
-    e.download.disabled = true;
-    e.mapInfo.hidden = true;
-    e.cameraFigure.hidden = true;
-    e.logicalFigure.hidden = true;
-    recommendLayoutAndSize(true);
-    reviewScanQuality();
-    status(e.generateStatus, inference.inferred ? `Inference changed to ${inference.mode}. Regenerate the map before deployment.` : "Inference disabled. Missing physical positions will block deployment.", inference.inferred ? "warning" : "error");
-    deploymentAvailability();
-  } catch (error) {
-    status(e.generateStatus, `Error: ${error.message}`, "error");
-  }
-});
-e.layoutMode.addEventListener("change", () => recommendLayoutAndSize(false));
+
+  document.getElementById("inferenceMode")?.addEventListener("change", () => {
+    if (!scan?.data) return;
+    try {
+      scan.points = pointsFrom(scan.data);
+      const inference = scan.points.inferenceSummary || {
+        inferred: 0,
+        inferredIndices: [],
+        mode: "none",
+      };
+      const scanInference = document.getElementById("scanInference");
+      if (scanInference)
+        scanInference.textContent = inference.inferred
+          ? `${inference.inferred} (${inference.inferredIndices.join(", ")})`
+          : "0";
+      const inferenceNotice = document.getElementById("inferenceNotice");
+      if (inferenceNotice) inferenceNotice.hidden = !inference.inferred;
+      generated = null;
+      e.download.disabled = true;
+      e.mapInfo.hidden = true;
+      e.cameraFigure.hidden = true;
+      e.logicalFigure.hidden = true;
+      recommendLayoutAndSize(true);
+      reviewScanQuality();
+      status(
+        e.generateStatus,
+        inference.inferred
+          ? `Inference changed to ${inference.mode}. Regenerate the map before deployment.`
+          : "Inference disabled. Missing physical positions will block deployment.",
+        inference.inferred ? "warning" : "error",
+      );
+      deploymentAvailability();
+    } catch (error) {
+      status(e.generateStatus, `Error: ${error.message}`, "error");
+    }
+  });
+  e.layoutMode.addEventListener("change", () => recommendLayoutAndSize(false));
   e.scanFile.addEventListener("change", () =>
     setTimeout(() => recommendLayoutAndSize(true), 150),
   );

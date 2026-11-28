@@ -10,6 +10,7 @@
 - Byte-for-byte installed-file verification and reboot monitoring.
 - Raw-physical and installed-map validation modes.
 - Center Marker and Mapped Shape Boundary patterns.
+- Experimental logical-space spiral unwrap for partially occluded wrapped strands.
 - Session save, resume, export, and import.
 - Public-beta warnings, privacy guidance, and structured GitHub issue forms.
 

@@ -21,6 +21,7 @@
 - User-facing network, permission, and recovery errors were clarified.
 
 ### Fixed
+- Reject artifact-adjacent and severe strand-continuity anchor outliers before spiral inference, reducing stray validation pixels.
 - Sparse-map deployment on WLED builds reporting logical cells.
 - Center markers on sparse maps with an empty geometric center.
 - Guided navigation numbering, bottom clearance, import controls, deployment progress, and task spinners.

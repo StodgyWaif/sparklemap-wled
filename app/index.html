@@ -60,15 +60,15 @@ body{background:var(--app-bg)!important;color:var(--app-text)!important;padding-
 <link href="/assets/logo.svg" rel="icon" type="image/svg+xml"/><link href="/assets/logo.svg" rel="shortcut icon" type="image/svg+xml"/><link href="/assets/logo.svg" rel="apple-touch-icon"/></head>
 <body class="guided-mode">
 <header class="legacy-app-intro"><h1>SparkleMap</h1><p class="subtitle">Guided mobile workflow with automatic map-size recommendations</p></header>
-<header class="native-appbar"><div><div class="appbar-title">SparkleMap</div><div class="appbar-subtitle" id="guideStepLabel">Session</div><span class="build-badge" id="appBuildBadge">RC4.14.1</span></div><div class="appbar-actions"><a aria-label="Return to the SparkleMap website" class="app-home-link" href="/" id="appHomeLink" title="SparkleMap website"><img alt="" aria-hidden="true" src="/assets/logo.svg"/></a><button aria-label="Change color theme" class="icon-button" id="themeCycle" type="button">◐</button><button aria-label="Switch interface mode" class="icon-button" id="viewModeButton" type="button">⋮</button></div></header><nav aria-label="Workflow steps. Select a step to navigate." class="guide-progress" id="guideProgress"></nav><section class="card" data-guide-step="0"><h2>Session</h2><aside class="beta-warning" role="note"><strong>Public beta warning</strong><p>SparkleMap is beta software and can change WLED configuration, mapping files, presets, and active output state. Back up WLED configuration and presets before testing. You are responsible for verifying the recovery download and restoring your device if an operation is interrupted.</p></aside><p>Resume work on this device or move the complete mapping session between devices.</p><div class="session-actions"><button id="saveSession">Save session</button><button class="secondary" id="resumeSession">Resume previous session</button><button class="secondary" id="exportSession">Export session</button><label class="secondary" style="display:inline-flex;align-items:center;padding:.65rem 1rem;border-radius:8px;color:#fff;background:#536471;font-weight:650;cursor:pointer">Import session<input accept="application/json,.json" hidden="" id="importSession" type="file"/></label><button class="danger" id="startOver">Start over</button></div><p class="status" id="sessionStatus">No saved session loaded.</p><p class="compact-note">Camera video and captured frames are never stored. Saved sessions contain settings, centroids, generated map data, confirmations, and validation controls.</p></section><section class="card" data-guide-step="1"><h2>Connect and verify raw-scan readiness</h2><div class="row"><div class="field"><label for="workflowWledAddress">WLED IP address or hostname</label><input autocapitalize="none" autocomplete="off" id="workflowWledAddress" inputmode="url" placeholder="Example: 192.168.1.50" spellcheck="false"/></div><button id="workflowConnect">Connect</button></div><p class="status" id="workflowConnectionStatus">Not connected.</p><div class="scan-prep-panel"><strong>WLED reports the wrong physical count?</strong><p class="compact-note">Old 2D configuration can make WLED report logical canvas cells instead of the physical output count. SparkleMap can download a recovery package, remove active mapping files, switch WLED to ordinary 1D mode, and reboot before scanning.</p><button class="secondary" disabled="" id="prepareForScanning" type="button">Prepare WLED for scanning</button><p class="status" id="prepareScanStatus">Connect first. This action changes WLED configuration.</p></div><dl hidden="" id="workflowDeviceInfo"><dt>WLED version</dt><dd id="workflowVersion"></dd><dt>Configured physical LEDs</dt><dd id="workflowLedCount"></dd><dt>Scan requirement</dt><dd id="workflowRequirement"></dd></dl><div class="note"><strong>Before scanning:</strong> configure WLED as a raw 1D strip, remove or disable any active ledmap, disable 2D panel transformation, and ensure the configured LED count equals the complete installation being mapped.</div></section>
+<header class="native-appbar"><div><div class="appbar-title">SparkleMap</div><div class="appbar-subtitle" id="guideStepLabel">Session</div><span class="build-badge" id="appBuildBadge">RC4.15.1</span></div><div class="appbar-actions"><a aria-label="Return to the SparkleMap website" class="app-home-link" href="/" id="appHomeLink" title="SparkleMap website"><img alt="" aria-hidden="true" src="/assets/logo.svg"/></a><button aria-label="Change color theme" class="icon-button" id="themeCycle" type="button">◐</button><button aria-label="Switch interface mode" class="icon-button" id="viewModeButton" type="button">⋮</button></div></header><nav aria-label="Workflow steps. Select a step to navigate." class="guide-progress" id="guideProgress"></nav><section class="card" data-guide-step="0"><h2>Session</h2><aside class="beta-warning" role="note"><strong>Public beta warning</strong><p>SparkleMap is beta software and can change WLED configuration, mapping files, presets, and active output state. Back up WLED configuration and presets before testing. You are responsible for verifying the recovery download and restoring your device if an operation is interrupted.</p></aside><p>Resume work on this device or move the complete mapping session between devices.</p><div class="session-actions"><button id="saveSession">Save session</button><button class="secondary" id="resumeSession">Resume previous session</button><button class="secondary" id="exportSession">Export session</button><label class="secondary" style="display:inline-flex;align-items:center;padding:.65rem 1rem;border-radius:8px;color:#fff;background:#536471;font-weight:650;cursor:pointer">Import session<input accept="application/json,.json" hidden="" id="importSession" type="file"/></label><button class="danger" id="startOver">Start over</button></div><p class="status" id="sessionStatus">No saved session loaded.</p><p class="compact-note">Camera video and captured frames are never stored. Saved sessions contain settings, centroids, generated map data, confirmations, and validation controls.</p></section><section class="card" data-guide-step="1"><h2>Connect and verify raw-scan readiness</h2><div class="row"><div class="field"><label for="workflowWledAddress">WLED IP address or hostname</label><input autocapitalize="none" autocomplete="off" id="workflowWledAddress" inputmode="url" placeholder="Example: 192.168.1.50" spellcheck="false"/></div><button id="workflowConnect">Connect</button></div><p class="status" id="workflowConnectionStatus">Not connected.</p><div class="scan-prep-panel"><strong>WLED reports the wrong physical count?</strong><p class="compact-note">Old 2D configuration can make WLED report logical canvas cells instead of the physical output count. SparkleMap can download a recovery package, remove active mapping files, switch WLED to ordinary 1D mode, and reboot before scanning.</p><button class="secondary" disabled="" id="prepareForScanning" type="button">Prepare WLED for scanning</button><p class="status" id="prepareScanStatus">Connect first. This action changes WLED configuration.</p></div><dl hidden="" id="workflowDeviceInfo"><dt>WLED version</dt><dd id="workflowVersion"></dd><dt>Configured physical LEDs</dt><dd id="workflowLedCount"></dd><dt>Scan requirement</dt><dd id="workflowRequirement"></dd></dl><div class="note"><strong>Before scanning:</strong> configure WLED as a raw 1D strip, remove or disable any active ledmap, disable 2D panel transformation, and ensure the configured LED count equals the complete installation being mapped.</div></section>
 <section class="card" data-guide-step="2"><h2>Scan raw physical indices</h2><div class="workflow-choice"><strong>How would you like to continue?</strong><div class="choice-row"><button id="chooseNewScan" type="button">Scan with camera</button><button class="secondary" id="chooseImportScan" type="button">Import an existing scan</button></div><p class="compact-note">Choose Import if a previous SparkleMap scan JSON is already available. No camera access is required.</p></div><details class="scan-guidance"><summary>Camera scan settings guide</summary><dl><dt>Start / End index</dt><dd>The inclusive physical LED range. For 256 LEDs use 0 through 255.</dd><dt>Green threshold</dt><dd>Controls how strongly green a camera region must be before SparkleMap accepts it. Raise the value to reject reflections; lower it if real LEDs are missed.</dd><dt>Brightness</dt><dd>Use the lowest value that produces one clear camera spot. Excess brightness can cause bloom and false detections.</dd></dl></details><div class="row"><button id="startCamera">Start rear camera</button><button class="secondary" disabled="" id="stopCamera">Stop camera</button></div><p class="status" id="cameraStatus">Camera not started.</p><video autoplay="" hidden="" id="video" muted="" playsinline="" style="display:block;width:100%;max-height:55vh;margin-top:1rem;border-radius:10px;background:#111;object-fit:contain"></video><div class="row"><div class="field"><label for="scanStart">Start index</label><input id="scanStart" min="0" type="number" value="0"/></div><div class="field"><label for="scanEnd">End index</label><input id="scanEnd" min="0" type="number" value="63"/></div><div class="field"><label for="scanThreshold">Green threshold</label><input id="scanThreshold" max="255" min="1" type="number" value="40"/></div><div class="field"><label for="scanBrightness">Brightness</label><input id="scanBrightness" max="255" min="1" type="number" value="32"/><p class="field-help">LED output used during detection. Start near 128. Lower it for bloom or reflections; raise it when the camera cannot isolate the active LED.</p></div></div><div class="row"><button disabled="" id="runScan">Run complete physical scan</button><button class="danger" disabled="" id="cancelScan">Cancel scan and restore</button><button class="secondary" disabled="" id="exportScan">Export raw scan JSON</button></div><progress id="scanProgress" max="100" style="width:100%;height:1.4rem;margin-top:1rem" value="0"></progress><p class="status" id="scanStatus">Connect to WLED and start the camera.</p><dl hidden="" id="scanSummary"><dt>Progress</dt><dd id="scanProgressText"></dd><dt>Initial high confidence</dt><dd id="scanInitialHigh"></dd><dt>Retried</dt><dd id="scanRetried"></dd><dt>Final high confidence</dt><dd id="scanFinalHigh"></dd><dt>Unresolved</dt><dd id="scanUnresolved"></dd><dt>Duration</dt><dd id="scanDuration"></dd><dt>Restoration</dt><dd id="scanRestoration"></dd></dl></section>
 <section class="card" data-guide-step="3"><h2>Import or use raw physical scan</h2><div class="note">Import a SparkleMap scan captured while WLED was configured as a raw 1D strip with no active map or 2D transformation.</div><div class="row"><div class="field"><label for="scanFile">SparkleMap scan JSON</label><input accept="application/json,.json" id="scanFile" type="file"/><button class="secondary" id="openScanFilePicker" type="button">Choose scan JSON</button></div></div><p class="status" id="importStatus">No scan imported.</p><dl hidden="" id="scanInfo"><dt>Build</dt><dd id="scanBuild"></dd><dt>Physical detections</dt><dd id="scanCount"></dd><dt>High confidence</dt><dd id="scanHigh"></dd><dt>Coordinate bounds</dt><dd id="scanBounds"></dd><dt>Inferred positions</dt><dd id="scanInference">0</dd></dl><details class="review-details"><summary>Detection quality details and troubleshooting</summary><p>SparkleMap checks detections automatically. Open this only if generation is blocked, pixels are missing, or the camera result needs diagnosis.</p><p>Optical confidence is advisory. Geometric collisions require review before deployment.</p><dl><dt>Non-high-confidence detections</dt><dd id="reviewUnresolved">No scan loaded.</dd><dt>Centroid collisions below 0.5 px</dt><dd id="reviewCollisions">No scan loaded.</dd></dl><div class="review-list" id="reviewDetails">Import or complete a scan to review detection quality.</div></details></section>
-<section class="card" data-guide-step="4"><h2>Generate logical map</h2><div class="recommendation-card"><div><span class="material-symbol">✦</span><strong>Suggested logical map size</strong></div><p id="sizeRecommendationText">Import or complete a scan to calculate recommendations.</p><div class="chip-row" id="sizeRecommendationActions"></div><details><summary>How recommendations are chosen</summary><p>Regular-grid candidates are factor pairs scored against the detected camera aspect ratio. Sparse candidates provide compact, recommended, and detailed densities while preserving the detected shape ratio. SparkleMap rejects candidates with fewer logical cells than detected LEDs.</p></details></div><div class="note inference-notice" hidden="" id="inferenceNotice"><strong>Experimental hidden-pixel inference</strong> Spiral mode prioritizes complete coverage and continuous strand flow. Measured front-facing passes remain central while hidden rear passes wrap through the logical edges. Hidden-surface geometry remains approximate.</div><div class="row inference-controls"><div class="field"><label for="inferenceMode">Hidden-pixel inference</label><select id="inferenceMode"><option selected="" value="spiral">Spiral surface unwrap (Recommended for wrapped strands)</option><option value="wrapped">Wrapped object: split hidden sections at map edges</option><option value="bridge">Bridge hidden sections through the camera view</option><option value="none">Do not infer missing positions</option></select><p class="field-help" id="inferenceModeHelp">Spiral unwrap detects repeated visible passes, estimates the strand turn length, and places hidden rear sections directly in logical space. The left and right map edges form the rear seam.</p></div></div><div class="row"><div class="field"><label for="layoutMode">Layout mode</label><select id="layoutMode"><option value="regular">Complete rectangular grid</option><option selected="" value="sparse">Sparse surface with empty cells</option></select><p class="field-help" id="layoutModeHelp"><strong>Recommended automatically.</strong> Complete rectangular grid is for matrices with every cell occupied. Sparse surface is for trees, outlines, props, and random 1D-string placement with empty logical cells.</p></div><div class="field"><label for="width">Logical width</label><input id="width" max="1024" min="1" type="number" value="24"/></div><div class="field"><label for="height">Logical height</label><input id="height" max="1024" min="1" type="number" value="16"/></div><div class="field"><label for="rotation">Rotation</label><select id="rotation"><option value="0">0 degrees</option><option value="90">90 degrees clockwise</option><option value="180">180 degrees</option><option value="270">270 degrees clockwise</option></select></div><div class="field"><label><input id="mirrorX" type="checkbox"/> Mirror horizontally</label><label><input id="mirrorY" type="checkbox"/> Mirror vertically</label></div></div><div class="row"><button disabled="" id="generate">Generate map</button><button class="secondary" disabled="" id="download">Download ledmap.json</button></div><p class="status" id="generateStatus">Import a scan first.</p><dl hidden="" id="mapInfo"><dt>Map dimensions</dt><dd id="mapDimensions"></dd><dt>Assigned indices</dt><dd id="assigned"></dd><dt>Missing physical indices</dt><dd id="missing"></dd><dt>Duplicate physical indices</dt><dd id="duplicates"></dd><dt>Row populations</dt><dd id="rowCounts"></dd><dt>Empty logical cells</dt><dd id="emptyCells"></dd><dt>Maximum assignment error</dt><dd id="assignmentError"></dd><dt>Geometry correction</dt><dd id="geometry"></dd><dt>Inferred physical positions</dt><dd id="mapInferred">0</dd><dt>Validation</dt><dd id="validation"></dd></dl><div class="grid"><figure hidden="" id="cameraFigure"><figcaption>Camera-coordinate assignment</figcaption><canvas height="480" id="cameraCanvas" width="720"></canvas></figure><figure hidden="" id="logicalFigure"><figcaption>Generated logical map</figcaption><canvas height="420" id="logicalCanvas" width="720"></canvas></figure></div></section>
+<section class="card" data-guide-step="4"><h2>Generate logical map</h2><div class="recommendation-card"><div><span class="material-symbol">✦</span><strong>Suggested logical map size</strong></div><p id="sizeRecommendationText">Import or complete a scan to calculate recommendations.</p><div class="chip-row" id="sizeRecommendationActions"></div><details><summary>How recommendations are chosen</summary><p>Regular-grid candidates are factor pairs scored against the detected camera aspect ratio. Sparse candidates provide compact, recommended, and detailed densities while preserving the detected shape ratio. SparkleMap rejects candidates with fewer logical cells than detected LEDs.</p></details></div><div class="note inference-notice" hidden="" id="inferenceNotice"><strong>Experimental hidden-pixel inference</strong> Spiral mode prioritizes complete coverage and continuous strand flow. Measured front-facing passes remain central while hidden rear passes wrap through the logical edges. Hidden-surface geometry remains approximate.</div><div class="row inference-controls"><div class="field"><label for="inferenceMode">Hidden-pixel inference</label><select id="inferenceMode"><option selected="" value="spiral">Spiral surface unwrap (Recommended for wrapped strands)</option><option value="wrapped">Wrapped object: split hidden sections at map edges</option><option value="bridge">Bridge hidden sections through the camera view</option><option value="none">Do not infer missing positions</option></select><p class="field-help" id="inferenceModeHelp">Spiral unwrap detects repeated visible passes, estimates the strand turn length, and places hidden rear sections directly in logical space. The left and right map edges form the rear seam.</p></div></div><div class="row"><div class="field"><label for="layoutMode">Layout mode</label><select id="layoutMode"><option value="regular">Complete rectangular grid</option><option selected="" value="sparse">Sparse surface with empty cells</option></select><p class="field-help" id="layoutModeHelp"><strong>Recommended automatically.</strong> Complete rectangular grid is for matrices with every cell occupied. Sparse surface is for trees, outlines, props, and random 1D-string placement with empty logical cells.</p></div><div class="field"><label for="width">Logical width</label><input id="width" max="1024" min="1" type="number" value="24"/></div><div class="field"><label for="height">Logical height</label><input id="height" max="1024" min="1" type="number" value="16"/></div><div class="field"><label for="rotation">Rotation</label><select id="rotation"><option value="0">0 degrees</option><option value="90">90 degrees clockwise</option><option value="180">180 degrees</option><option value="270">270 degrees clockwise</option></select></div><div class="field"><label><input id="mirrorX" type="checkbox"/> Mirror horizontally</label><label><input id="mirrorY" type="checkbox"/> Mirror vertically</label></div></div><div class="row"><button disabled="" id="generate">Generate map</button><button class="secondary" disabled="" id="download">Download ledmap.json</button></div><p class="status" id="generateStatus">Import a scan first.</p><dl hidden="" id="mapInfo"><dt>Map dimensions</dt><dd id="mapDimensions"></dd><dt>Assigned indices</dt><dd id="assigned"></dd><dt>Missing physical indices</dt><dd id="missing"></dd><dt>Duplicate physical indices</dt><dd id="duplicates"></dd><dt>Row populations</dt><dd id="rowCounts"></dd><dt>Empty logical cells</dt><dd id="emptyCells"></dd><dt>Maximum assignment error</dt><dd id="assignmentError"></dd><dt>Geometry correction</dt><dd id="geometry"></dd><dt>Inferred physical positions</dt><dd id="mapInferred">0</dd><dt>Rejected suspicious anchors</dt><dd id="mapRejectedAnchors">0</dd><dt>Validation</dt><dd id="validation"></dd></dl><div class="grid"><figure hidden="" id="cameraFigure"><figcaption>Camera-coordinate assignment</figcaption><canvas height="480" id="cameraCanvas" width="720"></canvas></figure><figure hidden="" id="logicalFigure"><figcaption>Generated logical map</figcaption><canvas height="420" id="logicalCanvas" width="720"></canvas></figure></div></section>
 <section class="card" data-guide-step="5"><h2>Prepare and install map on WLED</h2><p>SparkleMap can back up WLED, remove stale maps, prepare ordinary 1D Strip mode, install <code>ledmap.json</code>, reboot, and verify the result.</p><div class="deploy-summary" id="deploymentInstructions"><p>Generate a map to populate installation values.</p></div><div class="note"><strong>Safety:</strong> A recovery package is downloaded before configuration changes. Keep it until WLED-native validation passes.</div><div class="deploy-actions"><button disabled="" id="inspectDeployment">Inspect deployment</button><label class="checkline deployment-consent-after-inspect" style="margin-top:1rem"><input id="deploymentConsent" type="checkbox"/><span>I understand SparkleMap will change WLED configuration, remove existing mapping files, reboot WLED twice, and install the generated map.</span></label><button disabled="" id="prepareAndInstall">Back up, prepare, and install</button><button class="secondary" disabled="" id="downloadRecovery">Download recovery package</button><a aria-disabled="true" class="wled-link" href="#" id="openWled2d" rel="noopener noreferrer" target="_blank">Open WLED 2D Configuration</a><a aria-disabled="true" class="wled-link" href="#" id="openWledEdit" rel="noopener noreferrer" target="_blank">Open WLED File Editor</a></div><p class="status" id="deploymentStatus">Generate a map and connect to WLED.</p><div class="deployment-steps" id="deploymentSteps"><div class="deploy-step" data-deploy-step="1"><span class="deploy-mark" id="dm1">○</span><span>Inspect WLED, map dimensions, and physical LED range</span><span id="dr1">Not run</span></div><div class="deploy-step" data-deploy-step="2"><span class="deploy-mark" id="dm2">○</span><span>Create and download recovery package</span><span id="dr2">Not run</span></div><div class="deploy-step" data-deploy-step="3"><span class="deploy-mark" id="dm3">○</span><span>Remove <code>ledmap.json</code> and <code>2d-gaps.json</code></span><span id="dr3">Not run</span></div><div class="deploy-step" data-deploy-step="4"><span class="deploy-mark" id="dm4">○</span><span>Configure WLED as ordinary 1D Strip</span><span id="dr4">Not run</span></div><div class="deploy-step" data-deploy-step="5"><span class="deploy-mark" id="dm5">○</span><span>Reboot and verify zero panels and no active map files</span><span id="dr5">Not run</span></div><div class="deploy-step" data-deploy-step="6"><span class="deploy-mark" id="dm6">○</span><span>Upload generated map as <code>ledmap.json</code> and compare exact contents</span><span id="dr6">Not run</span></div><div class="deploy-step" data-deploy-step="7"><span class="deploy-mark" id="dm7">○</span><span>Reboot and verify matrix dimensions, physical count, and map ID 0</span><span id="dr7">Not run</span></div></div><div class="native-test-actions"></div><div class="native-gate" id="nativeGate">WLED-native validation is not complete. SparkleMap already completed the deployment reboot. Run PixelForge or another native 2D effect now.</div><div class="native-test-actions"><a aria-disabled="true" class="wled-link" href="#" id="openWledHome" rel="noopener noreferrer" target="_blank">Open WLED home</a><a aria-disabled="true" class="wled-link" href="#" id="openPixelForge" rel="noopener noreferrer" target="_blank">Open PixelForge</a></div><label class="checkline" id="nativeValidationTarget" style="margin-top:1rem"><input disabled="" id="nativeValidationConfirmed" type="checkbox"/><span>I confirmed a WLED-native 2D pattern maps correctly after SparkleMap completed deployment.</span></label><p class="compact-note">Optional final regression: power-cycle WLED later and repeat the native pattern to confirm persistence.</p><details><summary>Manual installation fallback</summary><ol><li>Delete <code>ledmap.json</code> and <code>2d-gaps.json</code> under WLED <code>/edit</code>.</li><li>Set WLED 2D Configuration to <strong>1D Strip</strong>, save, and reboot.</li><li>Upload the generated file directly under <code>/edit</code> as <code>ledmap.json</code>.</li><li>Reboot and confirm WLED reports the generated width and height.</li><li>Run a WLED-native 2D validation pattern.</li></ol></details></section>
 <section class="card" data-guide-step="6"><h2>Map validation</h2><div class="validation-mode" id="validationModeSummary"><strong>Validation mode: Generated map against raw physical outputs</strong><span>SparkleMap translates logical cells through the generated map and sends raw physical indices. Use this only while WLED is in raw 1D mode and ledmap.json is absent.</span></div><div class="row"><div class="field"><label for="validationMode">Validation addressing mode</label><select id="validationMode"><option value="physical">Generated map against raw physical outputs</option><option value="installed">Installed WLED map using logical outputs</option></select></div></div><p class="compact-note">Raw physical mode sends translated physical indexes and is valid only before ledmap.json is installed. Installed-map mode sends logical indexes and is required after deployment.</p><div class="row"><div class="field"><label for="wledAddress">WLED IP address or hostname</label><input autocapitalize="none" autocomplete="off" id="wledAddress" inputmode="url" placeholder="Example: 192.168.1.50" spellcheck="false"/></div><button id="connectWled">Connect and save state</button></div><p class="status" id="wledStatus">No connection attempted.</p><div class="row"><div class="field"><label for="patternType">Validation pattern</label><select id="patternType"><option value="line">Static line</option><option value="center">Center marker</option><option value="hdivider">Horizontal divider</option><option value="vdivider">Vertical divider</option><option value="cross">Center cross</option><option value="circle">Circle</option><option value="square">Square</option><option value="mappededge">Mapped shape boundary</option><option value="outline">Logical canvas outline</option><option value="all">All mapped pixels</option></select><p class="pattern-guidance">Center marker always selects the nearest mapped LEDs, even when the geometric center is empty. Mapped shape boundary selects the outermost available LEDs rather than the empty logical-canvas edge.</p></div><div class="field"><label class="checkline"><input checked="" id="livePreview" type="checkbox"/> <span>Live preview</span></label></div></div><div class="row"><div class="field"><label for="thicknessUnit">Thickness units</label><select id="thicknessUnit"><option selected="" value="relative">Relative to map size</option><option value="cells">Logical cells</option></select></div><div class="field"><label for="centerX">Center X: <span class="range-value" id="centerXValue">50%</span></label><input id="centerX" max="100" min="0" type="range" value="50"/></div><div class="field"><label for="centerY">Center Y: <span class="range-value" id="centerYValue">50%</span></label><input id="centerY" max="100" min="0" type="range" value="50"/></div></div><div class="row"><div class="field"><label for="lineThickness">Thickness: <span class="range-value" id="thicknessValue">5%</span></label><input id="lineThickness" max="8" min="1" step="1" type="range" value="1"/></div><div class="field"><label for="lineRotation">Rotation: <span class="range-value" id="rotationValue">0°</span></label><input id="lineRotation" max="180" min="-180" type="range" value="0"/></div><div class="field"><label for="linePosition">Position: <span class="range-value" id="positionValue">0%</span></label><input id="linePosition" max="100" min="-100" type="range" value="0"/></div><div class="field" id="patternSizeField"><label for="patternSize">Pattern size: <span class="range-value" id="sizeValue">50%</span></label><input id="patternSize" max="100" min="5" type="range" value="50"/></div><div class="field"><label for="lineColor">Line color</label><input id="lineColor" type="color" value="#00ff00"/></div></div><div class="row"><button disabled="" id="sendLine">Send static line</button><button class="secondary" disabled="" id="clearLine">Clear mapped LEDs</button><button class="danger" disabled="" id="restoreWled">Restore saved WLED state</button></div><div class="row"><button class="quick" disabled="" id="horizontalLine">Horizontal 0°</button><button class="quick" disabled="" id="diagonalLine">Diagonal 45°</button><button class="quick" disabled="" id="verticalLine">Vertical 90°</button></div><p class="status" id="validatorStatus">Generate a map and connect to WLED.</p><label class="checkline"><input id="physicalValidationConfirmed" type="checkbox"/> <span>I confirmed the physical pattern matches the logical preview.</span></label><div class="grid"><figure hidden="" id="lineFigure"><figcaption>Logical line preview</figcaption><canvas height="420" id="lineCanvas" width="720"></canvas></figure><figure><figcaption>Validation checklist</figcaption><ul><li>Green physical LEDs must match green preview cells containing white dots.</li><li>0° moves top-to-bottom as position changes.</li><li>90° moves left-to-right as position changes.</li><li>45° verifies diagonal intersections.</li><li>Increasing thickness selects nearby mapped cells.</li><li>Unconfigured physical pixels must remain off.</li></ul></figure></div></section>
 <section class="card" data-guide-step="7"><h2>Diagnostics</h2><dl><dt>Build</dt><dd id="build"></dd><dt>Algorithm</dt><dd>Regular: skew-corrected exact rows. Sparse: unmodified camera geometry, aspect-preserving fit, nearest-free logical-cell assignment.</dd></dl><div class="row"><button class="secondary" id="copyLog">Copy diagnostic log</button><button class="secondary" id="clearLog">Clear log</button></div><pre id="log"></pre></section>
 <script>"use strict";
-const BUILD = "0.5.0-beta.1-rc4.14.1.1",
+const BUILD = "0.5.0-beta.1-rc4.15.1.1",
   $ = (id) => document.getElementById(id),
   e = {
     sessionStatus: $("sessionStatus"),
@@ -516,10 +516,68 @@ function inferMissingPoints(data, detected) {
   result.mode = mode;
   return result;
 }
+function medianValue(values) {
+  if (!values.length) return 0;
+  const sorted = values.slice().sort((a, b) => a - b), middle = Math.floor(sorted.length / 2);
+  return sorted.length % 2 ? sorted[middle] : (sorted[middle - 1] + sorted[middle]) / 2;
+}
+function scanArtifactCenters(data) {
+  const centers = [];
+  for (const cluster of data?.summary?.scanSafety?.artifactClusters || [])
+    if (Number.isFinite(cluster?.x) && Number.isFinite(cluster?.y))
+      centers.push({ x: cluster.x, y: cluster.y, hits: cluster.hits || 0, source: "scan-summary" });
+  for (const detection of data?.detections || []) {
+    const c = detection?.rejectedCentroid;
+    if (detection?.stationaryArtifact && Number.isFinite(c?.x) && Number.isFinite(c?.y))
+      centers.push({ x: c.x, y: c.y, hits: 1, source: "rejected-centroid" });
+  }
+  const merged = [];
+  for (const center of centers) {
+    const existing = merged.find((m) => Math.hypot(m.x - center.x, m.y - center.y) <= 3.5);
+    if (existing) {
+      const total = existing.hits + center.hits;
+      existing.x = (existing.x * existing.hits + center.x * center.hits) / Math.max(1, total);
+      existing.y = (existing.y * existing.hits + center.y * center.hits) / Math.max(1, total);
+      existing.hits = total;
+    } else merged.push({ ...center });
+  }
+  return merged.filter((c) => c.hits >= 4);
+}
+function cleanMeasuredAnchors(data, points) {
+  const centers = scanArtifactCenters(data), byIndex = new Map(points.map((p) => [p.index, p])), rejected = [], details = [];
+  const neighborDistances = [];
+  const sorted = points.slice().sort((a, b) => a.index - b.index);
+  for (let i = 1; i < sorted.length; i++) {
+    const a = sorted[i - 1], b = sorted[i];
+    if (b.index - a.index <= 3) neighborDistances.push(Math.hypot(b.x - a.x, b.y - a.y) / (b.index - a.index));
+  }
+  const typicalSpacing = Math.max(2, medianValue(neighborDistances)), localThreshold = Math.max(24, typicalSpacing * 4.5);
+  for (const point of points) {
+    const neighbors = [];
+    for (let step = 1; step <= 3; step++)
+      for (const index of [point.index - step, point.index + step]) {
+        const candidate = byIndex.get(index);
+        if (candidate) neighbors.push(candidate);
+      }
+    if (neighbors.length < 2) continue;
+    const medianX = medianValue(neighbors.map((p) => p.x)), medianY = medianValue(neighbors.map((p) => p.y)),
+      localDistance = Math.hypot(point.x - medianX, point.y - medianY),
+      artifact = centers.map((c) => ({ ...c, distance: Math.hypot(point.x - c.x, point.y - c.y) })).sort((a, b) => a.distance - b.distance)[0],
+      artifactAdjacent = artifact && artifact.distance <= 12,
+      severeLocalOutlier = localDistance > Math.max(45, localThreshold * 1.8),
+      artifactOutlier = artifactAdjacent && localDistance > Math.max(18, localThreshold * 0.8);
+    if (severeLocalOutlier || artifactOutlier) {
+      rejected.push(point.index);
+      details.push({ index: point.index, x: point.x, y: point.y, localDistance, artifactDistance: artifact?.distance ?? null, reason: artifactOutlier ? "artifact-adjacent-outlier" : "strand-continuity-outlier" });
+    }
+  }
+  const rejectedSet = new Set(rejected);
+  return { points: points.filter((p) => !rejectedSet.has(p.index)), rejected, details, artifactCenters: centers, typicalSpacing, localThreshold };
+}
 function pointsFrom(data) {
   if (!Array.isArray(data?.detections))
     throw Error("The file does not contain a detections array.");
-  const detected = data.detections
+  let detected = data.detections
     .filter(
       (d) =>
         Number.isInteger(d.index) &&
@@ -535,6 +593,10 @@ function pointsFrom(data) {
     }));
   if (!detected.length)
     throw Error("No usable physical-index centroids found.");
+  const anchorCleanup = cleanMeasuredAnchors(data, detected);
+  detected = anchorCleanup.points;
+  if (!detected.length)
+    throw Error("All measured positions were rejected as scan artifacts or strand-continuity outliers.");
   const result = inferMissingPoints(data, detected);
   result.points.inferenceSummary = {
     detected: detected.length,
@@ -553,6 +615,11 @@ function pointsFrom(data) {
     rightInferred: result.inferred
       .filter((p) => p.inferenceSide === "right")
       .map((p) => p.index),
+    measuredAnchorsRejected: anchorCleanup.rejected.length,
+    rejectedMeasuredIndices: anchorCleanup.rejected,
+    rejectedMeasuredDetails: anchorCleanup.details,
+    artifactCentersConsidered: anchorCleanup.artifactCenters.length,
+    typicalMeasuredSpacing: anchorCleanup.typicalSpacing,
   };
   return result.points;
 }
@@ -1156,6 +1223,11 @@ function generate() {
       mapInferred.textContent = inference.inferred
         ? `${inference.inferred} experimental (${inference.inferredIndices.join(", ")})`
         : "0";
+    const mapRejectedAnchors = document.getElementById("mapRejectedAnchors");
+    if (mapRejectedAnchors)
+      mapRejectedAnchors.textContent = inference.measuredAnchorsRejected
+        ? `${inference.measuredAnchorsRejected} (${inference.rejectedMeasuredIndices.join(", ")})`
+        : "0";
     e.assigned.textContent = `${physical.length} of ${scan.points.length}`;
     e.missing.textContent = missing.length ? missing.join(", ") : "0";
     e.duplicates.textContent = dups.length
@@ -1208,6 +1280,9 @@ function generate() {
       inferenceMethod: inference.method || null,
       inferredLeftEdge: inference.leftInferred?.length || 0,
       inferredRightEdge: inference.rightInferred?.length || 0,
+      measuredAnchorsRejected: inference.measuredAnchorsRejected || 0,
+      rejectedMeasuredIndices: inference.rejectedMeasuredIndices || [],
+      artifactCentersConsidered: inference.artifactCentersConsidered || 0,
       physicalCoverageComplete: valid,
       spiral: inference.spiral || null,
       experimentalInference: inference.inferred > 0,
@@ -1421,80 +1496,132 @@ function stopWorkflowCamera() {
 }
 async function acquireScanWakeLock() {
   if (!("wakeLock" in navigator)) {
-    log("Screen Wake Lock API is unavailable.", { instruction: "Keep the device unlocked and SparkleMap visible during the scan." });
+    log("Screen Wake Lock API is unavailable.", {
+      instruction:
+        "Keep the device unlocked and SparkleMap visible during the scan.",
+    });
     return false;
   }
   try {
     scanWakeLock = await navigator.wakeLock.request("screen");
     scanWakeLock.addEventListener("release", () => {
-      if (scanBusy && !document.hidden) log("Scan screen wake lock was released unexpectedly.");
+      if (scanBusy && !document.hidden)
+        log("Scan screen wake lock was released unexpectedly.");
     });
     log("Scan screen wake lock acquired.");
     return true;
   } catch (error) {
-    log("Scan screen wake lock could not be acquired.", { error: String(error?.message || error) });
+    log("Scan screen wake lock could not be acquired.", {
+      error: String(error?.message || error),
+    });
     return false;
   }
 }
 async function releaseScanWakeLock() {
   if (!scanWakeLock) return;
-  try { await scanWakeLock.release(); } catch {}
+  try {
+    await scanWakeLock.release();
+  } catch {}
   scanWakeLock = null;
 }
 function assertScanEnvironment() {
   if (scanInterrupted || document.hidden)
-    throw Error("Scan paused because SparkleMap is no longer visible. The active LED was turned off. Return to SparkleMap and restart the scan.");
+    throw Error(
+      "Scan paused because SparkleMap is no longer visible. The active LED was turned off. Return to SparkleMap and restart the scan.",
+    );
   const track = cameraStream?.getVideoTracks?.()[0];
   if (!track || track.readyState !== "live" || track.muted)
-    throw Error("The camera stream stopped during the scan. Restart the camera and scan again.");
+    throw Error(
+      "The camera stream stopped during the scan. Restart the camera and scan again.",
+    );
   if (e.video.readyState < 2)
-    throw Error("The camera is not producing usable frames. Keep SparkleMap visible and restart the scan.");
+    throw Error(
+      "The camera is not producing usable frames. Keep SparkleMap visible and restart the scan.",
+    );
 }
 function withScanWatchdog(promise, label, timeoutMs = 15000) {
   let timer;
   return Promise.race([
     promise,
     new Promise((_, reject) => {
-      timer = setTimeout(() => reject(Error(`${label} exceeded ${Math.round(timeoutMs / 1000)} seconds. The scan was stopped to prevent a pixel from remaining lit.`)), timeoutMs);
+      timer = setTimeout(
+        () =>
+          reject(
+            Error(
+              `${label} exceeded ${Math.round(timeoutMs / 1000)} seconds. The scan was stopped to prevent a pixel from remaining lit.`,
+            ),
+          ),
+        timeoutMs,
+      );
     }),
   ]).finally(() => clearTimeout(timer));
 }
 function saveScanCheckpoint(payload) {
   try {
-    localStorage.setItem(SCAN_CHECKPOINT_KEY, JSON.stringify({ ...payload, savedAt: new Date().toISOString() }));
+    localStorage.setItem(
+      SCAN_CHECKPOINT_KEY,
+      JSON.stringify({ ...payload, savedAt: new Date().toISOString() }),
+    );
   } catch (error) {
-    log("Scan checkpoint could not be saved.", { error: String(error?.message || error) });
+    log("Scan checkpoint could not be saved.", {
+      error: String(error?.message || error),
+    });
   }
 }
 function clearScanCheckpoint() {
-  try { localStorage.removeItem(SCAN_CHECKPOINT_KEY); } catch {}
+  try {
+    localStorage.removeItem(SCAN_CHECKPOINT_KEY);
+  } catch {}
 }
 function rejectStationaryArtifacts(detections, radius = 1.75, minimumHits = 6) {
-  const usable = detections.filter((d) => Number.isFinite(d.centroid?.x) && Number.isFinite(d.centroid?.y));
-  const rejected = new Set(), clusters = [];
+  const usable = detections.filter(
+    (d) => Number.isFinite(d.centroid?.x) && Number.isFinite(d.centroid?.y),
+  );
+  const rejected = new Set(),
+    clusters = [];
   for (let i = 0; i < usable.length; i++) {
     if (rejected.has(usable[i].index)) continue;
-    const cluster = usable.filter((d) => Math.hypot(d.centroid.x - usable[i].centroid.x, d.centroid.y - usable[i].centroid.y) <= radius);
-    const indices = cluster.map((d) => d.index), indexSpan = Math.max(...indices) - Math.min(...indices);
+    const cluster = usable.filter(
+      (d) =>
+        Math.hypot(
+          d.centroid.x - usable[i].centroid.x,
+          d.centroid.y - usable[i].centroid.y,
+        ) <= radius,
+    );
+    const indices = cluster.map((d) => d.index),
+      indexSpan = Math.max(...indices) - Math.min(...indices);
     if (cluster.length >= minimumHits && indexSpan >= minimumHits * 2) {
-      clusters.push({ x: cluster.reduce((a, d) => a + d.centroid.x, 0) / cluster.length, y: cluster.reduce((a, d) => a + d.centroid.y, 0) / cluster.length, hits: cluster.length, indices });
+      clusters.push({
+        x: cluster.reduce((a, d) => a + d.centroid.x, 0) / cluster.length,
+        y: cluster.reduce((a, d) => a + d.centroid.y, 0) / cluster.length,
+        hits: cluster.length,
+        indices,
+      });
       cluster.forEach((d) => rejected.add(d.index));
     }
   }
-  for (const detection of detections) if (rejected.has(detection.index)) {
-    detection.rejectedCentroid = detection.centroid;
-    detection.centroid = null;
-    detection.stationaryArtifact = true;
-    detection.confidence = { ...(detection.confidence || {}), level: "failed", reason: "stationary-artifact" };
-  }
+  for (const detection of detections)
+    if (rejected.has(detection.index)) {
+      detection.rejectedCentroid = detection.centroid;
+      detection.centroid = null;
+      detection.stationaryArtifact = true;
+      detection.confidence = {
+        ...(detection.confidence || {}),
+        level: "failed",
+        reason: "stationary-artifact",
+      };
+    }
   return clusters;
 }
 document.addEventListener("visibilitychange", () => {
   if (!scanBusy) return;
   if (document.hidden) {
     scanInterrupted = true;
-    if (Number.isInteger(scanActiveLit)) scanTransition(scanActiveLit, null, 1).catch(() => {});
-    log("Scan interrupted because SparkleMap became hidden.", { activeLed: scanActiveLit });
+    if (Number.isInteger(scanActiveLit))
+      scanTransition(scanActiveLit, null, 1).catch(() => {});
+    log("Scan interrupted because SparkleMap became hidden.", {
+      activeLed: scanActiveLit,
+    });
   } else if (!scanInterrupted) {
     acquireScanWakeLock();
   }
@@ -1676,7 +1803,12 @@ async function runWorkflowScan() {
     await verifyRawScanReadiness();
   } catch (x) {
     scanActiveLit = null;
-    saveScanCheckpoint({ build: BUILD, interrupted: true, reason: String(x?.message || x), savedAt: new Date().toISOString() });
+    saveScanCheckpoint({
+      build: BUILD,
+      interrupted: true,
+      reason: String(x?.message || x),
+      savedAt: new Date().toISOString(),
+    });
     const message = friendlyError(x, "scan");
     status(e.scanStatus, message, "error");
     log("Scan readiness check failed.", {
@@ -1689,7 +1821,14 @@ async function runWorkflowScan() {
   scanCancelled = false;
   scanInterrupted = false;
   scanActiveLit = null;
-  scanSafetyStats = { wakeLockSupported: "wakeLock" in navigator, wakeLockAcquired: false, stationaryArtifactsRejected: 0, artifactClusters: [], checkpoints: 0, watchdogStops: 0 };
+  scanSafetyStats = {
+    wakeLockSupported: "wakeLock" in navigator,
+    wakeLockAcquired: false,
+    stationaryArtifactsRejected: 0,
+    artifactClusters: [],
+    checkpoints: 0,
+    watchdogStops: 0,
+  };
   scanSafetyStats.wakeLockAcquired = await acquireScanWakeLock();
   workflowReady();
   e.exportScan.disabled = true;
@@ -1749,28 +1888,45 @@ async function runWorkflowScan() {
         `Scanning LED ${index}, ${n + 1} of ${indices.length}...`,
       );
       assertScanEnvironment();
-      await withScanWatchdog(scanTransition(lit, index, brightness), `WLED transition for LED ${index}`);
+      await withScanWatchdog(
+        scanTransition(lit, index, brightness),
+        `WLED transition for LED ${index}`,
+      );
       lit = index;
       scanActiveLit = index;
       await new Promise((r) => setTimeout(r, 75));
-      const light = await withScanWatchdog(captureFrames(1), `Camera capture for LED ${index}`),
+      const light = await withScanWatchdog(
+          captureFrames(1),
+          `Camera capture for LED ${index}`,
+        ),
         d = detectGreen(dark, light, threshold);
       detections.push({ index, ...d, retried: false });
       e.scanProgress.value = ((n + 1) / indices.length) * 100;
       e.scanProgressText.textContent = `${n + 1} of ${indices.length} (${Math.round(e.scanProgress.value)}%)`;
       if ((n + 1) % 25 === 0 || n + 1 === indices.length) {
-        saveScanCheckpoint({ build: BUILD, device: { address: wledBase, ledCount: count }, scan: { start, end, threshold, brightness }, phase: "initial", completed: n + 1, detections });
+        saveScanCheckpoint({
+          build: BUILD,
+          device: { address: wledBase, ledCount: count },
+          scan: { start, end, threshold, brightness },
+          phase: "initial",
+          completed: n + 1,
+          detections,
+        });
         scanSafetyStats.checkpoints++;
       }
     }
     if (Number.isInteger(lit)) {
-      await withScanWatchdog(scanTransition(lit, null, brightness), "Turning off the active scan LED");
+      await withScanWatchdog(
+        scanTransition(lit, null, brightness),
+        "Turning off the active scan LED",
+      );
       lit = null;
       scanActiveLit = null;
     }
     const artifactClustersInitial = rejectStationaryArtifacts(detections);
     scanSafetyStats.artifactClusters.push(...artifactClustersInitial);
-    scanSafetyStats.stationaryArtifactsRejected += artifactClustersInitial.reduce((sum, c) => sum + c.hits, 0);
+    scanSafetyStats.stationaryArtifactsRejected +=
+      artifactClustersInitial.reduce((sum, c) => sum + c.hits, 0);
     const retry = detections.filter((d) => d.confidence.level !== "high");
     let corrected = 0;
     for (let n = 0; n < retry.length && !scanCancelled; n++) {
@@ -1781,13 +1937,25 @@ async function runWorkflowScan() {
       );
       await new Promise((r) => setTimeout(r, 100));
       assertScanEnvironment();
-      const dark = await withScanWatchdog(captureFrames(3), `Dark-reference capture for retry ${old.index}`);
-      await withScanWatchdog(scanTransition(null, old.index, brightness), `WLED retry transition for LED ${old.index}`);
+      const dark = await withScanWatchdog(
+        captureFrames(3),
+        `Dark-reference capture for retry ${old.index}`,
+      );
+      await withScanWatchdog(
+        scanTransition(null, old.index, brightness),
+        `WLED retry transition for LED ${old.index}`,
+      );
       lit = old.index;
       scanActiveLit = old.index;
       await new Promise((r) => setTimeout(r, 150));
-      const light = await withScanWatchdog(captureFrames(2), `Camera retry capture for LED ${old.index}`);
-      await withScanWatchdog(scanTransition(old.index, null, brightness), `Turning off retry LED ${old.index}`);
+      const light = await withScanWatchdog(
+        captureFrames(2),
+        `Camera retry capture for LED ${old.index}`,
+      );
+      await withScanWatchdog(
+        scanTransition(old.index, null, brightness),
+        `Turning off retry LED ${old.index}`,
+      );
       lit = null;
       scanActiveLit = null;
       const replacement = {
@@ -1801,13 +1969,24 @@ async function runWorkflowScan() {
         corrected++;
       }
       if ((n + 1) % 25 === 0 || n + 1 === retry.length) {
-        saveScanCheckpoint({ build: BUILD, device: { address: wledBase, ledCount: count }, scan: { start, end, threshold, brightness }, phase: "retry", completed: n + 1, retryTotal: retry.length, detections });
+        saveScanCheckpoint({
+          build: BUILD,
+          device: { address: wledBase, ledCount: count },
+          scan: { start, end, threshold, brightness },
+          phase: "retry",
+          completed: n + 1,
+          retryTotal: retry.length,
+          detections,
+        });
         scanSafetyStats.checkpoints++;
       }
     }
     const artifactClustersFinal = rejectStationaryArtifacts(detections);
     scanSafetyStats.artifactClusters.push(...artifactClustersFinal);
-    scanSafetyStats.stationaryArtifactsRejected += artifactClustersFinal.reduce((sum, c) => sum + c.hits, 0);
+    scanSafetyStats.stationaryArtifactsRejected += artifactClustersFinal.reduce(
+      (sum, c) => sum + c.hits,
+      0,
+    );
     const duration = Math.round(performance.now() - started),
       initialHigh = detections.length - retry.length,
       finalHigh = detections.filter(
@@ -1878,7 +2057,11 @@ async function runWorkflowScan() {
   } catch (x) {
     if (Number.isInteger(lit) || Number.isInteger(scanActiveLit))
       try {
-        await scanTransition(Number.isInteger(lit) ? lit : scanActiveLit, null, 32);
+        await scanTransition(
+          Number.isInteger(lit) ? lit : scanActiveLit,
+          null,
+          32,
+        );
       } catch {}
     if (scanSavedState)
       try {
@@ -3048,7 +3231,7 @@ e.scanFile.onchange = async () => {
     status(
       e.importStatus,
       inference.inferred
-        ? `Imported ${inference.detected} detected positions and inferred ${inference.inferred} hidden positions. Review the experimental inference warning before deployment.`
+        ? `Imported ${inference.detected} trusted measured positions, rejected ${inference.measuredAnchorsRejected || 0} suspicious measured anchors, and inferred ${inference.inferred} hidden positions. Review the experimental inference warning before deployment.`
         : `Imported ${points.length} detected positions.`,
       inference.inferred ? "warning" : "success",
     );
@@ -3152,7 +3335,7 @@ validatorAvailability();
 workflowReady();
 deploymentAvailability();
 e.build.textContent = BUILD;
-log("SparkleMap Beta RC4.14.1 loaded.", { build: BUILD });
+log("SparkleMap Beta RC4.15.1 loaded.", { build: BUILD });
 
 // RC3 native-style shell, global theme, and automatic size recommendations.
 const RC3_STEPS = [

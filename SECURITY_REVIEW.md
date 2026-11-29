@@ -2,7 +2,7 @@
 
 ## Snapshot review
 
-The RC4.9 source snapshot contains no known private keys, API keys, access tokens, authorization headers, passwords, personal email addresses, or hard-coded test-controller addresses. Snapshot review cannot detect secrets removed from current files but retained in Git history.
+The 0.5.0-beta.1 release-candidate source snapshot contains no known private keys, API keys, access tokens, authorization headers, passwords, personal email addresses, or hard-coded test-controller addresses. Snapshot review cannot detect secrets removed from current files but retained in Git history.
 
 ## Full-history procedure
 

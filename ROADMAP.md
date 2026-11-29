@@ -1,339 +1,71 @@
 # SparkleMap Roadmap
 
-Project: SparkleMap
+Last updated: 2026-11-29  
+Current release target: `0.5.0-beta.1`
 
-Status: Active Development
+SparkleMap has completed the single-view camera-to-WLED workflow needed for public beta. The roadmap below separates shipped beta capabilities from improvements that still require design and field testing.
 
-Goal:
-Create an open-source LED mapping platform for WLED with functionality similar to Twinkly's mapping system while remaining hardware-independent and privacy-friendly.
+## Completed for public beta
 
----
+### Foundation and WLED control
 
-# Phase 0: Foundation
+- Static browser application and project website.
+- WLED discovery by user-supplied address and API compatibility checks.
+- Raw physical LED preparation, backup, map installation, reboot verification, and recovery guidance.
+- Privacy, security, contribution, issue, and testing documentation.
 
-Status: Complete
+### Camera scanning and map generation
 
-Objectives:
+- Sequential camera-assisted LED detection.
+- Confidence review, collision warnings, stationary-artifact rejection, and session import/export.
+- Regular and sparse logical maps with automatic size recommendations.
+- WLED-compatible `ledmap.json` generation and installation.
+- Horizontal, vertical, and diagonal physical validation patterns.
 
-- Create GitHub repository
-- Configure Cloudflare Pages
-- Configure custom domain
-- Establish branching workflow
-- Create project documentation
+### Wrapped and partially occluded objects
 
-Deliverables:
+- Experimental hidden-run inference using strand order and neighboring detections.
+- Wrapped-object seam handling and bridge inference.
+- Experimental spiral surface unwrap.
+- Real-world validation on an 800-pixel tree, including thickness-1 line tests.
 
-- README.md
-- PROJECT_CONTEXT.md
-- ROADMAP.md
-- Testing procedures
+### Public beta hardening
 
-Success Criteria:
+- Consistent website navigation, favicon, app-to-site link, and beta warning language.
+- Structured GitHub issue forms and Gitleaks workflow.
+- Release checklist, troubleshooting guide, tree-scanning guide, and release notes.
 
-- Automated deployment functional
-- Branch workflow validated
-- Development environment established
+## Public beta follow-up
 
----
+These items may be delivered during the `0.5.x` beta series based on field reports:
 
-# Phase 1: Feasibility Validation
+- Improve diagnostic package export so a user can collect the scan, generated map, build, browser details, and redacted logs in one action.
+- Refine automatic map-size recommendations using larger and more varied installations.
+- Improve scan resilience when mobile browsers dim or lock the screen.
+- Add clearer confidence overlays and optional local correction for isolated placement errors.
+- Expand verified browser, WLED version, controller, pixel-count, and object-shape coverage.
 
-Goal:
-Verify that browser-based LED detection and WLED communication are reliable enough for a practical mapping solution.
+## Future research
 
----
+### Multi-view scanning
 
-## Phase 1A: WLED Connectivity
+- Re-illuminate a recognizable subset of previously mapped LEDs in each additional view.
+- Estimate camera alignment, stitch views, and flatten the combined surface into a WLED 2D map.
+- Reject inconsistent alignments and preserve a recoverable single-view result.
 
-Status: Complete
+### Geometry and inference
 
-Objectives:
+- Confidence-weighted reconstruction of hidden LEDs.
+- Better conical, cylindrical, and irregular-surface models.
+- Optional depth-aware reconstruction where supported by the device.
+- Quantitative validation metrics comparing generated patterns with observed physical output.
 
-- Connect to WLED JSON API
-- Retrieve device information
-- Retrieve LED count
-- Verify communication reliability
+### Ecosystem improvements
 
-Success Criteria:
+- Additional export targets where maintainable.
+- Optional local-only integrations and reusable mapping profiles.
+- Community-provided test fixtures and anonymized regression samples.
 
-- Device information displayed
-- LED count detected
-- Multiple test requests successful
+## Release principle
 
----
-
-## Phase 1B: LED Control Verification
-
-Status: Complete
-
-Objectives:
-
-- Illuminate selected LEDs
-- Illuminate LED ranges
-- Verify indexing behavior
-- Test response timing
-
-Success Criteria:
-
-- Individual LED activation verified
-- Correct LED addresses confirmed
-- Responsive control loop established
-
----
-
-## Phase 1C: Camera-Based LED Detection
-
-Status: In Progress
-
-Objectives:
-
-- Access camera through browser
-- Capture video frames
-- Detect illuminated LEDs
-- Record image coordinates
-
-Testing Notes:
-
-Current test environment:
-
-- WLED matrix layout
-- Diffused LEDs
-- Handheld camera
-- Variable lighting conditions
-
-Success Criteria:
-
-- LED detection consistency greater than 95%
-- Coordinate accuracy sufficient for mapping
-- Acceptable performance in browser
-
----
-
-# Phase 2: Reliable 2D Mapping
-
-Goal:
-Generate usable WLED 2D maps automatically.
-
----
-
-## Phase 2A: Sequential Scan Engine
-
-Objectives:
-
-- Illuminate LEDs sequentially
-- Capture positions
-- Store coordinates
-
-Success Criteria:
-
-- Complete scan of entire strand
-- No duplicate LED assignments
-- Minimal missed LEDs
-
----
-
-## Phase 2B: Detection Improvements
-
-Objectives:
-
-- Noise filtering
-- Brightness threshold tuning
-- Motion tolerance
-- Adaptive detection algorithms
-
-Challenges:
-
-- Diffused LEDs
-- Reflection artifacts
-- Ambient light variation
-- Camera auto-exposure
-
-Success Criteria:
-
-- Consistent results in typical home environments
-
----
-
-## Phase 2C: Mapping Visualization
-
-Objectives:
-
-- Display detected coordinates
-- Highlight suspicious detections
-- Allow manual correction
-
-Success Criteria:
-
-- User can verify full layout visually
-
----
-
-## Phase 2D: WLED Export
-
-Objectives:
-
-- Generate WLED-compatible mapping output
-- Export JSON
-- Validate structure
-
-Success Criteria:
-
-- Exported maps function in WLED without modification
-
----
-
-# Phase 3: Advanced Mapping
-
-Goal:
-Improve mapping quality and support more complex installations.
-
----
-
-## Phase 3A: Dense LED Support
-
-Objectives:
-
-- Handle closely spaced LEDs
-- Improve separation accuracy
-- Reduce false detections
-
----
-
-## Phase 3B: Large Installation Optimization
-
-Objectives:
-
-- Support 1,000+ LEDs
-- Improve memory efficiency
-- Reduce scan duration
-
----
-
-## Phase 3C: Scan Recovery
-
-Objectives:
-
-- Resume interrupted scans
-- Save partial progress
-- Recover from connection loss
-
----
-
-# Phase 4: Multi-View Mapping
-
-Goal:
-Allow users to capture installations from multiple camera positions.
-
----
-
-## Phase 4A: Alignment Markers
-
-Objectives:
-
-- Illuminate known LEDs
-- Identify overlap regions
-- Anchor separate scans
-
-Success Criteria:
-
-- Multiple scans can be aligned reliably
-
----
-
-## Phase 4B: View Stitching
-
-Objectives:
-
-- Merge multiple viewpoints
-- Resolve duplicates
-- Improve coordinate accuracy
-
-Success Criteria:
-
-- Larger portions of installations can be mapped
-
----
-
-## Phase 4C: Surface Reconstruction
-
-Objectives:
-
-- Flatten merged views
-- Generate enhanced 2D mappings
-- Improve complex object representation
-
-Special Considerations:
-
-- Handheld cameras
-- Tree movement
-- Partial object motion
-
----
-
-# Phase 5: User Experience
-
-Goal:
-Make SparkleMap practical for everyday users.
-
----
-
-## Features
-
-- Project save/load
-- Scan wizard
-- Guided setup
-- Mapping validation tools
-- Connection troubleshooting
-- Mobile-friendly UI
-
-Success Criteria:
-
-- New users can complete a mapping without documentation
-
----
-
-# Phase 6: Ecosystem Integration
-
-Potential Features:
-
-- Direct upload to WLED
-- QR code project sharing
-- Multi-controller support
-- Preset storage
-- Community map library
-
----
-
-# Phase 7: Commercial Enhancements
-
-Potential Monetization:
-
-Free:
-
-- Basic mapping
-- WLED export
-- Standard visualizer
-
-Premium:
-
-- Advanced reconstruction
-- Large-installation optimization
-- Project cloud sync
-- Commercial deployment tools
-
-Important:
-
-Core WLED mapping functionality should remain available to the community.
-
----
-
-# Long-Term Vision
-
-SparkleMap becomes the preferred mapping solution for WLED users by providing:
-
-- Browser-based operation
-- Privacy-friendly processing
-- Open-source development
-- Hardware independence
-- Multi-view mapping capabilities
-- Twinkly-like user experience without vendor lock-in
+SparkleMap prioritizes a usable, accurate map with automatic detection, setup, error handling, inference, and sensible size recommendations. User questions should be reserved for object shape or installation details that cannot be inferred reliably and cheaply.

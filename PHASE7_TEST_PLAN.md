@@ -30,5 +30,5 @@ Passed: invalid address handling, camera denial messaging, scan cancel and resto
 - [ ] GitHub secret scanning and push protection enabled.
 - [ ] Issue forms verified after merge to the default branch.
 - [ ] Android Chrome and Windows Chrome/Edge smoke tests pass.
-- [ ] Build identifier changed from RC to `0.5.0-beta.1`.
+- [x] Build identifier changed from RC to `0.5.0-beta.1`.
 - [ ] Changelog date finalized, branch merged, tag `v0.5.0-beta.1` created, and GitHub prerelease published.

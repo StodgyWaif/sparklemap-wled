@@ -1,6 +1,10 @@
 # Changelog
 
-## 0.5.0-beta.1 - Unreleased
+## 0.5.0-beta.1 - 2026-11-29
+
+- Added dedicated troubleshooting and tree/wrapped-object scanning guidance.
+- Standardized the public build identifier and beta branding across the site and app.
+- Added public release notes and refreshed the project roadmap.
 
 ### Added
 - Guided seven-step mapping workflow plus session management.

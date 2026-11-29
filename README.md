@@ -23,13 +23,17 @@ Camera-assisted 2D LED mapping for WLED installations. SparkleMap scans raw phys
 
 Full instructions: [`docs/index.html`](docs/index.html).
 
+- [Troubleshooting](docs/troubleshooting.html)
+- [Tree and wrapped-object scanning](docs/tree-scanning.html)
+- [0.5.0-beta.1 release notes](RELEASE-NOTES-0.5.0-beta.1.md)
+
 ## Privacy
 
 Camera processing occurs in the browser. SparkleMap does not intentionally upload camera frames. Sessions use browser storage. Exports and recovery packages are downloaded to the user's device and may contain local addresses, installation geometry, WLED configuration, mappings, and presets.
 
 ## Development
 
-The application uses browser-native HTML, CSS, and JavaScript and is deployed as a static site. Current beta hardening occurs on `feature/phase-7-beta-hardening`.
+The application uses browser-native HTML, CSS, and JavaScript and is deployed as a static site. The public beta source is prepared on `feature/phase-7-beta-hardening` for merge and tagging as `v0.5.0-beta.1`.
 
 Before contributing, read [`CONTRIBUTING.md`](CONTRIBUTING.md), [`SECURITY.md`](SECURITY.md), and [`PHASE7_TEST_PLAN.md`](PHASE7_TEST_PLAN.md).
 
